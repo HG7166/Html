@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+            background: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #28a745;
+            margin-bottom: 20px;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h1 { color: var(--primary); margin-bottom: 10px; }
+        p { color: #666; font-size: 1.1rem; margin-bottom: 30px; }
+
+        .order-id-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 30px;
+            border: 1px dashed #ccc;
+        }
+        .order-id-box strong { color: var(--dark); font-family: monospace; font-size: 1.2rem; }
+
+        .btn-home {
+            background: var(--primary);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-home:hover { background: var(--secondary); }
+    </style>
+</head>
+<body>
+
+    <div id="global-header"></div>
+
+    <div class="success-container">
+        <i class="fas fa-check-circle success-icon"></i>
+        <h1>Order Placed Successfully!</h1>
+        <p>Thank you for choosing AutoPrime. Your dream car is on its way.</p>
+        
+        <div class="order-id-box">
+            Order ID: <span id="display-order-id">Generating...</span>
+        </div>
+        <br>
+        
+        <a href="index.html" class="btn btn-home">Back to Home</a>
+    </div>
+
+    <div id="global-footer"></div>
+
+    <script type="module" src="js/main.js"></script>
+    <script>
+        // Simple script to grab the ID from URL and display it
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+        
+        if(orderId) {
+            document.getElementById('display-order-id').textContent = orderId;
+        } else {
+            document.getElementById('display-order-id').textContent = "N/A";
+        }
+    </script>
+
+</body>
+</html>

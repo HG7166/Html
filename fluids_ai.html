@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPrime | Smart Inventory</title>
+    <style>
+        /* --- 1. Basic Setup --- */
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f9; margin: 0; padding: 20px; }
+        h1 { text-align: center; color: #333; }
+
+        /* --- 2. The AI Search Bar (New Feature) --- */
+        .ai-container {
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .ai-input {
+            flex-grow: 1;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border 0.3s;
+        }
+        .ai-input:focus { border-color: #d32f2f; }
+
+        .ai-btn {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ai-btn:hover { background: #b71c1c; }
+
+        /* Camera Upload Button */
+        #fileInput { display: none; }
+        .camera-btn {
+            background: #444;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .camera-btn:hover { background: #222; }
+
+        /* --- 3. Product Grid --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            border-bottom: 1px solid #eee;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .card-content { padding: 15px; flex-grow: 1; }
+        .card-title { font-weight: bold; margin-bottom: 5px; color: #2c3e50; }
+        .card-price { color: #d32f2f; font-weight: bold; font-size: 1.2em; margin-top: 10px; }
+        
+        .buy-btn {
+            width: 100%;
+            padding: 12px;
+            background: #d32f2f;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* --- 4. Loading Overlay --- */
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #d32f2f;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <h3 id="loadingText">Thinking...</h3>
+    </div>
+
+    <h1>🛢️ AutoPrime Smart Inventory</h1>
+
+    <div class="ai-container">
+        <input type="text" id="aiInput" class="ai-input" placeholder="Ask AI: 'Best oil for old taxi' or 'Coolant for Honda City'...">
+        
+        <button class="ai-btn" onclick="askAI()">
+            🔍 Ask AI
+        </button>
+
+        <label for="fileInput" class="camera-btn" title="Upload Image">
+            📷
+        </label>
+        <input type="file" id="fileInput" accept="image/*" onchange="analyzeImage(this)">
+    </div>
+
+    <div class="grid-container" id="productsGrid"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        
+        // --- CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyARLk_K7-utt5fuVtYZ4-aZQ4vgTRa-2oI", 
+            authDomain: "autoprime-fba0d.firebaseapp.com",
+            projectId: "autoprime-fba0d",
+            storageBucket: "autoprime-fba0d.firebasestorage.app",
+            messagingSenderId: "688119539349",
+            appId: "1:688119539349:web:e851e6bddd17b350dcdd9c"
+        };
+
+        const GEMINI_API_KEY = "AIzaSyBQCFTU5eHK8FaErnCTfk7tsTpWsYawe5o"; 
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        let allProducts = []; // Local copy of products for fast filtering
+
+        // --- 1. Load Products on Start ---
+        async function loadProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '<p>Loading inventory...</p>';
+            
+            try {
+                const querySnapshot = await getDocs(collection(db, "lubricants"));
+                allProducts = []; // Reset list
+
+                querySnapshot.forEach((doc) => {
+                    allProducts.push(doc.data());
+                });
+
+                renderProducts(allProducts);
+            } catch (error) {
+                console.error("Error loading products:", error);
+                grid.innerHTML = '<p style="color:red; text-align:center;">Failed to load inventory from database.</p>';
+            }
+        }
+
+        // --- 2. Render Grid ---
+        function renderProducts(products) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; width:100%;">No matching products found.</p>';
+                return;
+            }
+
+            products.forEach(product => {
+                const card = `
+                    <div class="card">
+                        <img src="${product.image}" onerror="this.src='https://placehold.co/300x300?text=No+Image'">
+                        <div class="card-content">
+                            <div class="card-title">${product.name}</div>
+                            <small>${product.type} | ${product.grade}</small>
+                            <div style="margin-top:5px; font-size:0.9em; color:#666;">${product.description}</div>
+                            <div class="card-price">₹${product.price}</div>
+                        </div>
+                        <button class="buy-btn">Add to Cart</button>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        // --- 3. Text AI Search ---
+        window.askAI = async function() {
+            const query = document.getElementById('aiInput').value;
+            if (!query) return;
+
+            showLoading(true, "AI is analyzing your request...");
+
+            // Prepare context for AI (List of product names/types)
+            const productContext = allProducts.map(p => `${p.name} (${p.type}, ${p.grade}, ${p.description})`).join("\n");
+
+            const prompt = `
+                I have an inventory of car fluids:
+                ${productContext}
+
+                User Query: "${query}"
+
+                Task: Return a JSON array of product names from my list that best match the user's query.
+                Example Output: ["Castrol Edge 5W-40", "Shell Helix Ultra"]
+                Return ONLY JSON. No other text.
+            `;
+
+            try {
+                // IMPORTANT: Backticks are strictly used here
+                const apiURL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+                
+                const response = await fetch(apiURL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const aiText = data.candidates[0].content.parts[0].text;
+                
+                // Clean the response to get just the array
+                const cleanJson = aiText.replace(/```json/g, '').replace(/```/g, '').trim();
+                const matchedNames = JSON.parse(cleanJson);
+
+                // Filter products based on AI result
+                const filtered = allProducts.filter(p => matchedNames.includes(p.name));
+                renderProducts(filtered);
+
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                alert("AI Error. Check console for details.");
+            } finally {
+                showLoading(false);
+            }
+        };
+
+        // --- 4. Visual AI Search (Image Upload) ---
+        window.analyzeImage = async function(input) {
+            if (input.files && input.files[0]) {
+                showLoading(true, "Scanning image...");
+                
+                const file = input.files[0];
+                const reader = new FileReader();
+
+                reader.onload = async function(e) {
+                    const base64Data = e.target.result.split(',')[1]; // Remove "data:image/jpeg;base64,"
+
+                    const prompt = `
+                        Look at this image of an automotive fluid bottle.
+                        Identify the Brand, Product Name, and Viscosity Grade.
+                        Then, look at this list of my inventory:
+                        ${allProducts.map(p => p.name).join(", ")}
+
+                        Return a JSON array containing ONLY the name from my inventory that matches the image best.
+                        If no match, return empty array [].
+                        Return ONLY JSON.
+                    `;
+
+                    try {
+                        // IMPORTANT: Backticks are strictly used here
+                        const apiURL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+                        const response = await fetch(apiURL, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: [{
+                                    parts: [
+                                        { text: prompt },
+                                        { inline_data: { mime_type: file.type, data: base64Data } }
+                                    ]
+                                }]
+                            })
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! Status: ${response.status}`);
+                        }
+
+                        const data = await response.json();
+                        const aiText = data.candidates[0].content.parts[0].text;
+                        const cleanJson = aiText.replace(/```json/g, '').replace(/```/g, '').trim();
+                        const matchedNames = JSON.parse(cleanJson);
+
+                        const filtered = allProducts.filter(p => matchedNames.includes(p.name));
+                        renderProducts(filtered);
+
+                    } catch (error) {
+                        console.error("Gemini API Error:", error);
+                        alert("Could not identify image. Check console for details.");
+                    } finally {
+                        showLoading(false);
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        function showLoading(show, text = "") {
+            const overlay = document.getElementById('loadingOverlay');
+            document.getElementById('loadingText').innerText = text;
+            overlay.style.display = show ? 'flex' : 'none';
+        }
+
+        // Initialize
+        loadProducts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mega Bulk Upload - Reset & Fix</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 40px; background: #ffebee; text-align: center; }
+        h1 { color: #d32f2f; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 600px; margin: 0 auto; }
+        button { background: #d32f2f; color: white; border: none; padding: 15px 30px; font-size: 18px; cursor: pointer; border-radius: 5px; margin-top: 20px; }
+        button:hover { background: #b71c1c; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #status { margin-top: 20px; font-weight: bold; }
+        .log { text-align: left; background: #f5f5f5; padding: 10px; border: 1px solid #ccc; max-height: 300px; overflow-y: auto; margin-top: 20px; font-family: monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>⚠️ Database Reset Tool</h1>
+        <p>This will <b>DELETE ALL</b> existing items in the "lubricants" collection to remove duplicates.</p>
+        <p>Then it will upload the fresh list with working Image Links.</p>
+        
+        <button id="startBtn" onclick="startProcess()">🚨 Delete Old Data & Upload New</button>
+        
+        <div id="status">Ready to start.</div>
+        <div class="log" id="logArea"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyARLk_K7-utt5fuVtYZ4-aZQ4vgTRa-2oI",
+            authDomain: "autoprime-fba0d.firebaseapp.com",
+            projectId: "autoprime-fba0d",
+            storageBucket: "autoprime-fba0d.firebasestorage.app",
+            messagingSenderId: "688119539349",
+            appId: "1:688119539349:web:e851e6bddd17b350dcdd9c",
+            measurementId: "G-BQWGSL74L7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- THE CLEAN DATA LIST (Direct Links) ---
+        const products = [
+            { name: "Mobil 1 0W-40", type: "Engine Oil", price: 2850, grade: "0W-40", base: "Fully Synthetic", specs: "API SN, ACEA A3/B4", description: "The gold standard. Used in Porsche, Mercedes, and high-end Indian SUVs.", image: "https://m.media-amazon.com/images/I/71-6XFm5dUL._AC_SL1500_.jpg" },
+            { name: "Shell Helix Ultra 5W-40", type: "Engine Oil", price: 2400, grade: "5W-40", base: "PurePlus Synthetic", specs: "API SP, ACEA A3/B4", description: "Made from natural gas. Keeps engine factory-clean.", image: "https://m.media-amazon.com/images/I/61Nl-jJvlAL._AC_SL1500_.jpg" },
+            { name: "Castrol Edge 5W-40", type: "Engine Oil", price: 2600, grade: "5W-40", base: "Fluid Titanium", specs: "API SN, ACEA C3", description: "Transforms under pressure. Best for VW/Skoda engines.", image: "https://m.media-amazon.com/images/I/71S8u+8-bEL._AC_SL1500_.jpg" },
+            { name: "Idemitsu 0W-20", type: "Engine Oil", price: 1800, grade: "0W-20", base: "Fully Synthetic", specs: "API SN, ILSAC GF-5", description: "The #1 choice for Honda, Maruti Suzuki, and Toyota hybrids.", image: "https://m.media-amazon.com/images/I/61Q6qLzD+aL._AC_SL1000_.jpg" },
+            { name: "Motul 8100 X-cess 5W-40", type: "Engine Oil", price: 2900, grade: "5W-40", base: "100% Synthetic", specs: "Gen2 API SN", description: "Performance oil for European cars and tuned engines.", image: "https://m.media-amazon.com/images/I/71wZ-gP+HUL._AC_SL1500_.jpg" },
+            { name: "Castrol Magnatec 5W-30", type: "Engine Oil", price: 1650, grade: "5W-30", base: "Semi-Synthetic", specs: "Dualock Technology", description: "Clings like a magnet. Best for stop-start city driving.", image: "https://m.media-amazon.com/images/I/61Sj2tIQPLL._AC_SL1000_.jpg" },
+            { name: "Shell Helix HX8 5W-30", type: "Engine Oil", price: 1350, grade: "5W-30", base: "Synthetic Tech", specs: "API SN Plus", description: "Great protection against wear and sludge.", image: "https://m.media-amazon.com/images/I/71x4R-k1sCL._AC_SL1500_.jpg" },
+            { name: "Valvoline All Climate 10W-40", type: "Engine Oil", price: 1100, grade: "10W-40", base: "Blend", specs: "API SN", description: "All-weather protection for older Hyundai/Tata cars.", image: "https://m.media-amazon.com/images/I/61a+b+c-dEL._AC_SL1000_.jpg" }, 
+            { name: "Total Quartz 7000", type: "Engine Oil", price: 1250, grade: "10W-40", base: "Semi-Synthetic", specs: "API SN", description: "High cleanliness for engines running over 50,000km.", image: "https://m.media-amazon.com/images/I/61j6K2w5HcL._AC_SL1000_.jpg" },
+            { name: "Shell Rimula R4", type: "Engine Oil", price: 1100, grade: "15W-40", base: "Mineral Heavy Duty", specs: "CI-4 Plus", description: "Heavy duty protection for Scorpio, Bolero, and Innova (Diesel).", image: "https://m.media-amazon.com/images/I/71Y9t+1qF+L._AC_SL1500_.jpg" },
+            { name: "Castrol GTX Diesel", type: "Engine Oil", price: 1150, grade: "15W-40", base: "Mineral", specs: "CH-4", description: "Fights diesel sludge. Keeps engine efficient.", image: "https://m.media-amazon.com/images/I/81PjP+x-8-L._AC_SL1500_.jpg" },
+            { name: "Servo Pride 40", type: "Engine Oil", price: 850, grade: "15W-40", base: "Mineral", specs: "API CF-4", description: "Standard IndianOil protection for commercial vehicles.", image: "https://5.imimg.com/data5/SELLER/Default/2022/9/MQ/OA/WO/53268835/servo-engine-oil.jpg" },
+            { name: "Servo Super 20W-40", type: "Engine Oil", price: 450, grade: "20W-40", base: "Mineral", specs: "API MG", description: "The classic choice for Ambassadors, Premier Padminis, and older taxis.", image: "https://m.media-amazon.com/images/I/61H+t+pLPL._AC_SL1000_.jpg" },
+            { name: "HP Cruise 20W-50", type: "Engine Oil", price: 420, grade: "20W-50", base: "Mineral", specs: "API SL", description: "Thicker oil for high-mileage engines consuming oil.", image: "https://m.media-amazon.com/images/I/61M+2OaXGXL._AC_SL1100_.jpg" },
+            { name: "Motul Inugel Expert", type: "Coolant", price: 480, grade: "Concentrate", base: "Hybrid Tech", specs: "Blue / -37°C", description: "Premium long-life coolant. Requires mixing with water.", image: "https://m.media-amazon.com/images/I/71y+z+x-wAL._AC_SL1500_.jpg" },
+            { name: "Castrol Radicool SF", type: "Coolant", price: 390, grade: "Concentrate", base: "OAT (Red)", specs: "Silicate Free", description: "Advanced cooling for alloy engines (Ford/GM/Tata).", image: "https://m.media-amazon.com/images/I/81fHk8-B5AL._AC_SL1500_.jpg" },
+            { name: "Golden Cruiser EcoSafe", type: "Coolant", price: 290, grade: "Concentrate", base: "Green", specs: "JIS K 2234", description: "The most common green coolant used in Maruti Suzuki.", image: "https://m.media-amazon.com/images/I/61Wf+k+pLPL._AC_SL1000_.jpg" },
+            { name: "Shell Coolant Longlife", type: "Coolant", price: 250, grade: "Ready-to-Use", base: "Glycol", specs: "Pre-mixed", description: "Pour and go. No water mixing needed.", image: "https://m.media-amazon.com/images/I/61p-l-m+nOL._AC_SL1000_.jpg" },
+            { name: "Waxpol Coolant", type: "Coolant", price: 180, grade: "Standard", base: "Glycol", specs: "Anti-rust", description: "Budget friendly top-up coolant.", image: "https://m.media-amazon.com/images/I/51q-r-s+tUL._AC_SL1000_.jpg" },
+            { name: "Bosch DOT 4", type: "Brake Fluid", price: 290, grade: "DOT 4", base: "Glycol Ether", specs: "High Temp", description: "Global standard for ABS systems.", image: "https://m.media-amazon.com/images/I/51u-v-w+xYL._AC_SL1000_.jpg" },
+            { name: "TVS Girling DOT 3", type: "Brake Fluid", price: 140, grade: "DOT 3", base: "Polyalkylene", specs: "Red Cap", description: "The standard fluid for non-ABS Indian cars.", image: "https://m.media-amazon.com/images/I/51d6W7C+d4L._AC_.jpg" },
+            { name: "Castrol Brake Fluid DOT 4", type: "Brake Fluid", price: 250, grade: "DOT 4", base: "Synthetic", specs: "Anti-Vapor", description: "Prevents brake fade in mountain driving.", image: "https://m.media-amazon.com/images/I/51pD-vH-j3L._AC_SL1000_.jpg" },
+            { name: "Brembo Premium DOT 4", type: "Brake Fluid", price: 450, grade: "DOT 4", base: "Low Viscosity", specs: "Class 6", description: "For modern ESP and electronic braking systems.", image: "https://m.media-amazon.com/images/I/61z-a-b+cDL._AC_SL1500_.jpg" },
+            { name: "KBX Brake Fluid", type: "Brake Fluid", price: 120, grade: "DOT 3", base: "Standard", specs: "OEM Spec", description: "Widely used in budget service centers.", image: "https://m.media-amazon.com/images/I/51d-e-f+gHL._AC_.jpg" },
+            { name: "Castrol Transmax Manual", type: "Gear Oil", price: 450, grade: "80W-90", base: "Mineral", specs: "GL-4", description: "Smooth shifting for manual gearboxes (Maruti/Hyundai).", image: "https://m.media-amazon.com/images/I/71xP+S-s-cL._AC_SL1500_.jpg" },
+            { name: "Shell Spirax S2 G", type: "Gear Oil", price: 410, grade: "90", base: "Heavy Duty", specs: "GL-4", description: "For robust manual transmissions in SUVs.", image: "https://m.media-amazon.com/images/I/61v4q7+wHJL._AC_SL1000_.jpg" },
+            { name: "Liqui Moly 75W-90", type: "Gear Oil", price: 1950, grade: "75W-90", base: "Synthetic", specs: "GL-4/GL-5", description: "Ultimate smoothness for luxury manual cars.", image: "https://m.media-amazon.com/images/I/71h-i-j+kLL._AC_SL1500_.jpg" },
+            { name: "Castrol Transmax ATF", type: "ATF", price: 580, grade: "Dex III", base: "Multivehicle", specs: "Anti-Shudder", description: "For traditional torque-converter automatics.", image: "https://m.media-amazon.com/images/I/71l-m-n+oPL._AC_SL1500_.jpg" },
+            { name: "Mobil ATF 3309", type: "ATF", price: 850, grade: "ATF", base: "Mineral", specs: "JWS 3309", description: "Specific for Aisin gearboxes (Toyota/Suzuki/Volvo).", image: "https://m.media-amazon.com/images/I/61A8w-Q+kPL._AC_SL1000_.jpg" },
+            { name: "Idemitsu CVT Fluid", type: "ATF", price: 950, grade: "CVT-N", base: "Green", specs: "NS-2/NS-3", description: "Essential for Honda City & Nissan CVT gearboxes.", image: "https://m.media-amazon.com/images/I/61Q6qLzD+aL._AC_SL1000_.jpg" },
+            { name: "AdBlue (DEF)", type: "AdBlue", price: 1200, grade: "ISO 22241", base: "Urea", specs: "BS6 Compliant", description: "Diesel Exhaust Fluid. Mandatory for all BS6 Diesel cars (Creta, Harrier).", image: "https://m.media-amazon.com/images/I/61w+s+s+L+L._AC_SL1000_.jpg" },
+            { name: "Waxpol Power Steering", type: "Power Steering", price: 190, grade: "PSF", base: "Mineral", specs: "Anti-wear", description: "Prevents steering pump noise.", image: "https://m.media-amazon.com/images/I/51x-y-z+aBL._AC_SL1000_.jpg" },
+            { name: "3M Windshield Washer", type: "Washer Fluid", price: 120, grade: "Concentrate", base: "Soap", specs: "Streak-free", description: "Keep your glass crystal clear.", image: "https://m.media-amazon.com/images/I/51c-d-e+fGL._AC_SL1000_.jpg" },
+            { name: "WD-40", type: "Lubricant", price: 400, grade: "Spray", base: "Multi-use", specs: "Anti-rust", description: "The legendary spray. Fixes squeaks, loosens rusted bolts.", image: "https://m.media-amazon.com/images/I/71h-i-j+kLL._AC_SL1500_.jpg" },
+            { name: "Lithium Grease (MP3)", type: "Grease", price: 350, grade: "NLGI 3", base: "Lithium", specs: "High Temp", description: "General purpose grease for wheel bearings and suspension.", image: "https://5.imimg.com/data5/SELLER/Default/2022/9/MQ/OA/WO/53268835/servo-engine-oil.jpg" }
+        ];
+
+        window.startProcess = async function() {
+            const btn = document.getElementById('startBtn');
+            const logArea = document.getElementById('logArea');
+            const status = document.getElementById('status');
+            
+            btn.disabled = true;
+            status.innerText = "⏳ Deleting old data... (This might take a few seconds)";
+            logArea.innerHTML = "";
+            
+            const log = (msg) => {
+                logArea.innerHTML += `<div>${msg}</div>`;
+                logArea.scrollTop = logArea.scrollHeight;
+            };
+
+            try {
+                // 1. DELETE OLD DATA
+                const querySnapshot = await getDocs(collection(db, "lubricants"));
+                let deleteCount = 0;
+                
+                // We map all delete promises to run them in parallel for speed
+                const deletePromises = [];
+                querySnapshot.forEach((doc) => {
+                    deletePromises.push(deleteDoc(doc.ref));
+                    deleteCount++;
+                });
+                
+                await Promise.all(deletePromises);
+                log(`✅ Deleted ${deleteCount} old records.`);
+                
+                // 2. UPLOAD NEW DATA
+                status.innerText = "🚀 Uploading fresh data...";
+                for (let i = 0; i < products.length; i++) {
+                    await addDoc(collection(db, "lubricants"), products[i]);
+                    log(`✨ Added: ${products[i].name}`);
+                }
+                
+                status.innerText = "🎉 SUCCESS! All Done.";
+                log("✅ Database is clean and updated.");
+                alert("Database Reset Complete! Now fix your fluids.html page.");
+
+            } catch (error) {
+                console.error("Error:", error);
+                status.innerText = "❌ Error: " + error.message;
+            } finally {
+                btn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>

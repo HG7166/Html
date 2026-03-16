@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;600&display=swap');
+
+        :root {
+            --primary: #ff4d30;
+            --dark: #0f0f0f;
+            --light-bg: #f9f9f9;
+            --border: #e0e0e0;
+            --text-main: #333;
+            --text-light: #777;
+            --success: #2ecc71;
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            outline: none; border: none;
+            text-decoration: none;
+        }
+
+        html { font-size: 62.5%; overflow-x: hidden; scroll-behavior: smooth; }
+        body { background: #fff; }
+
+        /* --- HEADER (Consistent) --- */
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: #fff; padding: 2rem 9%;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.1);
+        }
+        .header .logo { font-size: 2.5rem; font-weight: bolder; color: var(--text-main); }
+        .header .logo span { color: var(--primary); }
+        .header .navbar a { font-size: 1.7rem; color: var(--text-main); margin: 0 1.5rem; }
+        .header .navbar a:hover { color: var(--primary); }
+        .header .icons a { font-size: 2.5rem; color: var(--text-main); margin-left: 2rem; }
+        #menu-btn { font-size: 2.5rem; color: var(--text-main); display: none; cursor: pointer; }
+
+        /* --- PAGE HEADER --- */
+        .page-header {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80');
+            background-size: cover; background-position: center;
+            padding-top: 12rem; padding-bottom: 6rem;
+            text-align: center; color: #fff;
+        }
+        .page-header h1 { font-size: 4rem; text-transform: uppercase; }
+
+        /* --- CHECKOUT LAYOUT --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 4rem 2rem; }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 3rem;
+        }
+
+        /* Forms Section */
+        .billing-details {
+            background: var(--light-bg);
+            padding: 3rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+        .section-title { font-size: 2.2rem; color: var(--text-main); margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid var(--border); }
+        
+        .form-row { display: flex; gap: 2rem; margin-bottom: 2rem; }
+        .input-group { flex: 1; }
+        .input-group label { display: block; font-size: 1.4rem; color: var(--text-main); margin-bottom: .8rem; font-weight: 500; }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%; padding: 1.2rem; font-size: 1.5rem;
+            border: 1px solid #ccc; border-radius: .5rem; background: #fff;
+        }
+        .input-group input:focus { border-color: var(--primary); }
+
+        /* Payment Methods */
+        .payment-box { margin-top: 2rem; }
+        .payment-option {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1.5rem; border: 1px solid var(--border);
+            border-radius: .5rem; margin-bottom: 1rem;
+            background: #fff; cursor: pointer; transition: .2s;
+        }
+        .payment-option:hover, .payment-option.active { border-color: var(--primary); background: #fff5f2; }
+        .payment-option input { accent-color: var(--primary); transform: scale(1.5); }
+        .payment-option label { font-size: 1.6rem; cursor: pointer; flex: 1; color: var(--text-main); }
+        .payment-option i { font-size: 2rem; color: var(--text-light); }
+
+        /* Order Summary Section */
+        .order-summary {
+            background: #fff;
+            padding: 3rem;
+            border-radius: 1rem;
+            border: 1px solid var(--primary); /* Highlighted border */
+            height: fit-content;
+            box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.05);
+        }
+
+        .summary-item {
+            display: flex; justify-content: space-between;
+            margin-bottom: 1.5rem; padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        .summary-item img { width: 6rem; height: 4rem; object-fit: cover; border-radius: .5rem; }
+        .item-info { flex: 1; margin-left: 1.5rem; }
+        .item-info h4 { font-size: 1.5rem; color: var(--text-main); }
+        .item-info p { font-size: 1.3rem; color: var(--text-light); }
+        .item-price { font-size: 1.5rem; font-weight: 600; color: var(--text-main); }
+
+        .total-row {
+            display: flex; justify-content: space-between;
+            font-size: 1.6rem; margin-bottom: 1rem; color: var(--text-light);
+        }
+        .grand-total {
+            display: flex; justify-content: space-between;
+            font-size: 2.2rem; font-weight: 700; color: var(--primary);
+            margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--border);
+        }
+
+        .btn-checkout {
+            width: 100%; background: var(--primary); color: #fff;
+            padding: 1.5rem; font-size: 1.8rem; font-weight: 600;
+            border-radius: .5rem; margin-top: 2rem; cursor: pointer;
+            transition: .3s;
+        }
+        .btn-checkout:hover { background: #e0442a; }
+
+        /* Empty Cart State */
+        .empty-cart-msg { text-align: center; padding: 5rem; font-size: 2rem; display: none; }
+        .empty-cart-msg a { color: var(--primary); text-decoration: underline; }
+
+        /* Success Modal */
+        .modal-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.8); z-index: 2000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .success-box {
+            background: #fff; padding: 4rem; text-align: center;
+            border-radius: 1rem; max-width: 500px; width: 90%;
+            animation: popIn 0.4s ease;
+        }
+        .success-box i { font-size: 6rem; color: var(--success); margin-bottom: 2rem; }
+        .success-box h2 { font-size: 3rem; color: var(--text-main); margin-bottom: 1rem; }
+        .success-box p { font-size: 1.6rem; color: var(--text-light); margin-bottom: 3rem; }
+        
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Media Queries */
+        @media (max-width: 991px) {
+            html { font-size: 55%; }
+            .header { padding: 2rem; }
+            #menu-btn { display: block; }
+            .header .navbar {
+                position: absolute; top: 100%; left: 0; right: 0;
+                background: #fff; border-top: 1px solid var(--border);
+                clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+            }
+            .header .navbar.active { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+            .header .navbar a { display: block; margin: 2rem; font-size: 2rem; }
+            
+            .checkout-grid { grid-template-columns: 1fr; }
+            .order-summary { order: -1; } /* Show summary first on mobile */
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div id="menu-btn" class="fas fa-bars"></div>
+        <a href="index.html" class="logo">Auto<span>Prime</span></a>
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="icons">
+            <a href="cart.html"><div class="fas fa-shopping-cart" style="color:var(--primary);"></div></a>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <h1>Finalize Booking</h1>
+    </section>
+
+    <div class="container">
+        
+        <div id="empty-state" class="empty-cart-msg">
+            <i class="fas fa-shopping-basket" style="font-size: 5rem; color: #ddd; margin-bottom: 2rem;"></i>
+            <p>Your booking list is empty.</p>
+            <a href="inventory.html">Browse Vehicles</a>
+        </div>
+
+        <form id="checkout-form" class="checkout-grid" onsubmit="processOrder(event)">
+            
+            <div class="billing-details">
+                <h3 class="section-title">Billing Information</h3>
+                
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>First Name</label>
+                        <input type="text" id="fname" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Last Name</label>
+                        <input type="text" id="lname" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 2rem;">
+                    <label>Address</label>
+                    <textarea id="address" rows="3" placeholder="Street Address, City, Zip Code" required></textarea>
+                </div>
+
+                <h3 class="section-title">Payment Method (Booking Amount)</h3>
+                <div class="payment-box">
+                    <div class="payment-option active" onclick="selectPayment(this)">
+                        <input type="radio" name="payment" value="Dealership" checked>
+                        <label>Pay at Dealership</label>
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment(this)">
+                        <input type="radio" name="payment" value="Card">
+                        <label>Credit / Debit Card</label>
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment(this)">
+                        <input type="radio" name="payment" value="UPI">
+                        <label>UPI / Net Banking</label>
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <h3 class="section-title">Booking Summary</h3>
+                <div id="order-items">
+                    </div>
+
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">₹0</span>
+                </div>
+                <div class="total-row">
+                    <span>Tax & Registration (Est.)</span>
+                    <span id="tax">₹0</span>
+                </div>
+                
+                <div class="grand-total">
+                    <span>Total</span>
+                    <span id="grand-total">₹0</span>
+                </div>
+
+                <button type="submit" class="btn-checkout">Confirm Booking</button>
+                <div style="text-align: center; margin-top: 1.5rem; font-size: 1.2rem; color: #888;">
+                    <i class="fas fa-lock"></i> Secure Checkout
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="modal-overlay" id="success-modal">
+        <div class="success-box">
+            <i class="fas fa-check-circle"></i>
+            <h2>Booking Confirmed!</h2>
+            <p>Thank you <span id="customer-name">User</span>. Your booking request has been placed successfully. Our dealership representative will contact you shortly.</p>
+            <a href="index.html" class="btn-checkout" style="text-decoration:none; display:inline-block;">Return to Home</a>
+        </div>
+    </div>
+
+    <script type="module">
+        // ---------------------------------------------------------
+        // 1. FIREBASE CONFIGURATION (Paste your keys here)
+        // ---------------------------------------------------------
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } 
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // --- PASTE YOUR FIREBASE CONFIG HERE ---
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyARLk_K7-utt5fuVtYZ4-aZQ4vgTRa-2oI",
+            authDomain: "autoprime-fba0d.firebaseapp.com",
+            projectId: "autoprime-fba0d",
+            storageBucket: "autoprime-fba0d.firebasestorage.app",
+            messagingSenderId: "688119539349",
+            appId: "1:688119539349:web:e851e6bddd17b350dcdd9c",
+            measurementId: "G-BQWGSL74L7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ---------------------------------------------------------
+        // 2. PAGE LOGIC
+        // ---------------------------------------------------------
+        
+        /* --- MENU TOGGLE --- */
+        let navbar = document.querySelector('.navbar');
+        if(document.querySelector('#menu-btn')){
+            document.querySelector('#menu-btn').onclick = () => {
+                navbar.classList.toggle('active');
+            }
+        }
+
+        /* --- LOAD CART DATA --- */
+        function initCheckout() {
+            let cart = JSON.parse(localStorage.getItem('myBookingList')) || [];
+            
+            // Handle Empty State
+            if(cart.length === 0) {
+                document.getElementById('checkout-form').style.display = 'none';
+                document.getElementById('empty-state').style.display = 'block';
+                return;
+            }
+
+            // Autofill user data if logged in
+            if(localStorage.getItem('userName')) {
+                document.getElementById('fname').value = localStorage.getItem('userName');
+                // document.getElementById('email').value = ... (optional)
+            }
+
+            const itemsContainer = document.getElementById('order-items');
+            let total = 0;
+
+            cart.forEach(item => {
+                let price = Number(item.price);
+                total += price;
+
+                const html = `
+                    <div class="summary-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="item-info">
+                            <h4>${item.name}</h4>
+                            <p>${item.transmission} | ${item.fuel}</p>
+                        </div>
+                        <div class="item-price">₹${price.toLocaleString()}</div>
+                    </div>
+                `;
+                itemsContainer.innerHTML += html;
+            });
+
+            // Calculate Totals
+            let tax = total * 0.12; 
+            let grandTotal = total + tax;
+
+            document.getElementById('subtotal').innerText = `₹${total.toLocaleString()}`;
+            document.getElementById('tax').innerText = `₹${tax.toLocaleString()}`;
+            document.getElementById('grand-total').innerText = `₹${grandTotal.toLocaleString()}`;
+        }
+
+        /* --- UI INTERACTIONS --- */
+        // We attach this to window so HTML onclick="..." can find it
+        window.selectPayment = function(el) {
+            document.querySelectorAll('.payment-option').forEach(opt => {
+                opt.classList.remove('active');
+                opt.querySelector('input').checked = false;
+            });
+            el.classList.add('active');
+            el.querySelector('input').checked = true;
+        }
+
+        /* --- PROCESS ORDER (CONNECTED TO FIREBASE) --- */
+        // We attach this to window so HTML onsubmit="..." can find it
+        window.processOrder = async function(e) {
+            e.preventDefault();
+
+            const btn = document.querySelector('.btn-checkout');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            btn.style.opacity = '0.7';
+            btn.disabled = true;
+
+            // 1. Gather Data
+            const fname = document.getElementById('fname').value;
+            const lname = document.getElementById('lname').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            
+            // Get selected payment method
+            let paymentMethod = "Dealership";
+            const paymentInput = document.querySelector('input[name="payment"]:checked');
+            if(paymentInput) paymentMethod = paymentInput.value;
+
+            const cart = JSON.parse(localStorage.getItem('myBookingList')) || [];
+            
+            // 2. Prepare Order Object
+            const orderData = {
+                user: {
+                    first_name: fname,
+                    last_name: lname,
+                    email: email,
+                    phone: phone,
+                    address: address
+                },
+                payment_method: paymentMethod,
+                items: cart,
+                total_amount: document.getElementById('grand-total').innerText,
+                status: "Pending",
+                order_date: serverTimestamp()
+            };
+
+            // 3. Send to Firebase
+            try {
+                const docRef = await addDoc(collection(db, "orders"), orderData);
+                console.log("Order written with ID: ", docRef.id);
+
+                // Success UI
+                document.getElementById('customer-name').innerText = fname;
+                localStorage.removeItem('myBookingList'); // Clear Cart
+                document.getElementById('success-modal').style.display = 'flex';
+
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                alert("Something went wrong! Check console for details.");
+                
+                // Reset Button
+                btn.innerHTML = originalText;
+                btn.style.opacity = '1';
+                btn.disabled = false;
+            }
+        }
+
+        // Initialize
+        initCheckout();
+
+    </script>
+</body>
+</html>

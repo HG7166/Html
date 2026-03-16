@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #ff4d30;
+            --dark: #0f0f0f;
+            --light-bg: #f9f9f9;
+            --border: #e0e0e0;
+            --text-main: #333;
+            --text-light: #777;
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            outline: none; border: none;
+            text-decoration: none;
+        }
+
+        html { font-size: 62.5%; }
+
+        body {
+            /* Consistent background with Login page */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1503376763036-066120622c74?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        /* --- REGISTER CARD --- */
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 500px;
+            padding: 4rem;
+            border-radius: 1rem;
+            box-shadow: 0 1rem 2rem rgba(0,0,0,0.3);
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-section { margin-bottom: 2.5rem; }
+        .header-section .logo { font-size: 3rem; font-weight: bolder; color: var(--text-main); display: block; margin-bottom: 0.5rem; }
+        .header-section .logo span { color: var(--primary); }
+        .header-section p { font-size: 1.5rem; color: var(--text-light); }
+
+        /* --- INPUT STYLES --- */
+        .input-group {
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 1.4rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .field-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-box i.icon {
+            position: absolute;
+            left: 1.5rem;
+            font-size: 1.6rem;
+            color: var(--text-light);
+        }
+
+        .field-box input {
+            width: 100%;
+            padding: 1.2rem 4.5rem; /* Padded left and right for icons */
+            font-size: 1.6rem;
+            color: var(--text-main);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .field-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 77, 48, 0.1);
+        }
+
+        /* Password Toggle Icon */
+        .toggle-password {
+            position: absolute;
+            right: 1.5rem;
+            font-size: 1.6rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .toggle-password:hover { color: var(--text-main); }
+
+        /* --- BUTTONS & LINKS --- */
+        .terms {
+            display: flex; align-items: flex-start; gap: 1rem;
+            font-size: 1.3rem; color: var(--text-light);
+            text-align: left; margin-bottom: 2.5rem;
+        }
+        .terms input { margin-top: 0.3rem; accent-color: var(--primary); transform: scale(1.2); cursor: pointer; }
+        .terms a { color: var(--primary); text-decoration: underline; font-weight: 500; }
+
+        .btn-register {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            padding: 1.2rem;
+            font-size: 1.7rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+        .btn-register:hover:not(:disabled) { background: #e0442a; }
+        .btn-register:disabled { background: #ccc; cursor: not-allowed; }
+
+        .footer-link { margin-top: 2rem; font-size: 1.4rem; color: var(--text-light); }
+        .footer-link a { color: var(--primary); font-weight: 600; transition: color 0.3s; }
+        .footer-link a:hover { text-decoration: underline; color: #e0442a; }
+
+        /* --- ERROR/SUCCESS MESSAGES --- */
+        .toast {
+            position: fixed; top: 2rem; right: 2rem;
+            background: #fff; border-left: 5px solid var(--primary);
+            padding: 1.5rem 2.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-size: 1.5rem; color: var(--text-main);
+            transform: translateX(150%); transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex; align-items: center; gap: 1.5rem;
+            z-index: 2000;
+            border-radius: 0.4rem;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.error { border-left-color: #e74c3c; }
+        .toast.error i { color: #e74c3c; }
+        .toast.success { border-left-color: #2ecc71; }
+        .toast.success i { color: #2ecc71; }
+
+        /* Responsive */
+        @media (max-width: 450px) {
+            html { font-size: 55%; }
+            .register-container { padding: 3rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-msg">Message</span>
+    </div>
+
+    <div class="register-container">
+        <div class="header-section">
+            <a href="index.html" class="logo">Auto<span>Prime</span></a>
+            <p>Create your account to book test drives and buy cars.</p>
+        </div>
+
+        <form id="registerForm">
+            
+            <div class="input-group">
+                <label>Full Name</label>
+                <div class="field-box">
+                    <i class="fas fa-user icon"></i>
+                    <input type="text" id="fullname" placeholder="John Doe" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <div class="field-box">
+                    <i class="fas fa-envelope icon"></i>
+                    <input type="email" id="email" placeholder="example@email.com" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <div class="field-box">
+                    <i class="fas fa-lock icon"></i>
+                    <input type="password" id="password" placeholder="Create a password" required>
+                    <i class="fas fa-eye toggle-password"></i>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Confirm Password</label>
+                <div class="field-box">
+                    <i class="fas fa-lock icon"></i>
+                    <input type="password" id="confirm-password" placeholder="Repeat password" required>
+                    <i class="fas fa-eye toggle-password"></i>
+                </div>
+            </div>
+
+            <div class="terms">
+                <input type="checkbox" required>
+                <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</span>
+            </div>
+
+            <button type="submit" class="btn-register" id="registerBtn">Create Account</button>
+
+            <div class="footer-link">
+                Already have an account? <a href="login.html">Login Here</a>
+            </div>
+
+        </form>
+    </div>
+
+    <script type="module">
+        // 1. Import Firebase Authentication & Firestore tools
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // 2. Your exact Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyARLk_K7-utt5fuVtYZ4-aZQ4vgTRa-2oI",
+            authDomain: "autoprime-fba0d.firebaseapp.com",
+            projectId: "autoprime-fba0d",
+            storageBucket: "autoprime-fba0d.firebasestorage.app",
+            messagingSenderId: "688119539349",
+            appId: "1:688119539349:web:e851e6bddd17b350dcdd9c",
+            measurementId: "G-BQWGSL74L7"
+        };
+
+        // 3. Initialize Firebase, Auth, and Firestore Database
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- UI HELPERS ---
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            const msgSpan = document.getElementById('toast-msg');
+            const icon = toast.querySelector('i');
+
+            msgSpan.innerText = message;
+            toast.className = 'toast show ' + type; 
+
+            if(type === 'error') {
+                icon.className = 'fas fa-exclamation-triangle';
+            } else if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            }
+
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        // Toggle Password Visibility Logic
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+            icon.addEventListener('click', function() {
+                const input = this.previousElementSibling;
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    this.classList.remove('fa-eye');
+                    this.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    this.classList.remove('fa-eye-slash');
+                    this.classList.add('fa-eye');
+                }
+            });
+        });
+
+        // --- FIREBASE REGISTRATION LOGIC ---
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('fullname').value;
+            const email = document.getElementById('email').value.trim();
+            const pass = document.getElementById('password').value;
+            const confirmPass = document.getElementById('confirm-password').value;
+            const btn = document.getElementById('registerBtn');
+
+            // 1. Basic Validation
+            if(pass !== confirmPass) {
+                showToast("Passwords do not match!", "error");
+                return;
+            }
+            if(pass.length < 6) {
+                showToast("Password must be at least 6 characters.", "error");
+                return;
+            }
+
+            // 2. Show Loading State
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+            btn.disabled = true;
+
+            try {
+                // 3. Create User in Firebase Auth
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                const user = userCredential.user;
+
+                // 4. Save User Profile Data to Firestore
+                await setDoc(doc(db, "users", user.uid), {
+                    fullName: name,
+                    email: email,
+                    role: "customer",
+                    createdAt: new Date().toISOString()
+                });
+
+                // 5. Update local state so the rest of the app knows the user is logged in
+                localStorage.setItem('userLoggedIn', 'true');
+                localStorage.setItem('userName', name);
+
+                showToast("Account Created Successfully!", "success");
+
+                // 6. Redirect to Home Page
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+
+            } catch (error) {
+                // Handle Registration Errors
+                btn.innerText = 'Create Account';
+                btn.disabled = false;
+
+                const errorCode = error.code;
+                if (errorCode === 'auth/email-already-in-use') {
+                    showToast("Email is already registered!", "error");
+                } else if (errorCode === 'auth/weak-password') {
+                    showToast("Password is too weak.", "error");
+                } else {
+                    showToast(error.message.replace('Firebase: ', ''), "error");
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

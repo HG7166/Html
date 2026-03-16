@@ -1,0 +1,1200 @@
+/* =============================================================================
+   AUTOPRIME 2026 - PREMIUM DESIGN SYSTEM (ULTRA EDITION)
+   v3.0.0 | High-Performance Stylesheet
+=============================================================================
+*/
+
+/* --- 0. EXTERNAL FONTS & DEPENDENCIES --- */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+/* --- 1. DESIGN TOKENS (CSS VARIABLES) --- */
+:root {
+    /* > Brand Colors */
+    --primary: #ff4d30;          /* Sport Red (High Energy) */
+    --primary-dark: #d63200;     /* Darker Red for Hovers */
+    --secondary: #0f172a;        /* Midnight Blue/Black (Luxury) */
+    --secondary-light: #1e293b;  /* Lighter Carbon */
+    
+    /* > Accent Colors */
+    --accent: #fbbf24;           /* Gold (Premium status) */
+    --success: #10b981;          /* Emerald Green */
+    --danger: #ef4444;           /* Alert Red */
+    
+    /* > Surface & Backgrounds */
+    --bg-body: #f8fafc;          /* Ultra Light Grey */
+    --bg-white: #ffffff;
+    --bg-glass: rgba(255, 255, 255, 0.9);
+    --bg-glass-dark: rgba(15, 23, 42, 0.95);
+    
+    /* > Typography Colors */
+    --text-main: #1e293b;
+    --text-light: #64748b;
+    --text-white: #f1f5f9;
+    
+    /* > Dimensions & Spacing */
+    --nav-height: 80px;
+    --border-radius-sm: 8px;
+    --border-radius-lg: 16px;
+    --border-radius-xl: 24px;
+    
+    /* > Effects (Shadows & Blurs) */
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --shadow-neon: 0 0 15px rgba(255, 77, 48, 0.4);
+    
+    --backdrop-blur: blur(12px);
+    --transition-fast: all 0.2s ease;
+    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- 2. GLOBAL RESET & BASE STYLES --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: none;
+    border: none;
+    text-decoration: none;
+}
+
+html {
+    font-size: 62.5%; /* 1rem = 10px */
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    scroll-padding-top: 9rem;
+}
+
+body {
+    background: var(--bg-body);
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.6rem;
+    color: var(--text-main);
+    line-height: 1.7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Selection Color */
+::selection {
+    background: var(--primary);
+    color: var(--bg-white);
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+    width: 10px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary);
+}
+
+/* --- 3. REUSABLE UTILITY CLASSES --- */
+.section {
+    padding: 6rem 9%;
+}
+
+.heading {
+    text-align: center;
+    padding-bottom: 2rem;
+    color: var(--secondary);
+    font-size: 4rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.heading span {
+    color: var(--primary);
+    position: relative;
+    display: inline-block;
+}
+
+.heading span::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 77, 48, 0.15);
+    z-index: -1;
+    transform: skewX(-15deg);
+}
+
+/* Modern Button Styles */
+.btn {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 1rem 3rem;
+    background: var(--secondary);
+    color: var(--bg-white);
+    font-size: 1.6rem;
+    font-weight: 600;
+    border-radius: 50px; /* Pill shape */
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%; width: 0%;
+    background: var(--primary);
+    z-index: -1;
+    transition: var(--transition-smooth);
+    border-radius: 50px;
+}
+
+.btn:hover::before {
+    width: 100%;
+}
+
+.btn:hover {
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Secondary Button Variant */
+.btn.secondary-btn {
+    background: var(--bg-white);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+.btn.secondary-btn:hover {
+    background: var(--primary);
+    color: var(--bg-white);
+}
+
+/* --- 4. HEADER & NAVIGATION (Glassmorphism) --- */
+.header {
+    height: var(--nav-height);
+    width: 100%;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    
+    /* The Glass Effect */
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: var(--backdrop-blur);
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-smooth);
+}
+
+/* Logo */
+.header .logo {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    display: flex;
+    align-items: center;
+}
+.header .logo span {
+    color: var(--primary);
+}
+.header .logo i {
+    margin-right: 0.5rem;
+    color: var(--primary);
+}
+
+/* Navbar Links */
+.navbar {
+    display: flex;
+    gap: 1rem;
+}
+
+.navbar a {
+    font-size: 1.6rem;
+    color: var(--text-main);
+    font-weight: 500;
+    margin: 0 1rem;
+    position: relative;
+    padding: 0.5rem 0;
+}
+
+.navbar a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    bottom: 0;
+    left: 0;
+    transition: var(--transition-fast);
+}
+
+.navbar a:hover,
+.navbar a.active {
+    color: var(--primary);
+}
+
+.navbar a:hover::after,
+.navbar a.active::after {
+    width: 100%;
+}
+
+/* Header Icons (Search, Login, Cart) */
+.icons {
+    display: flex;
+    align-items: center;
+}
+
+.icons div, .icons a div {
+    height: 4.5rem;
+    width: 4.5rem;
+    line-height: 4.5rem;
+    border-radius: 50%;
+    background: #eee;
+    color: var(--secondary);
+    font-size: 1.8rem;
+    margin-left: .8rem;
+    cursor: pointer;
+    text-align: center;
+    transition: var(--transition-fast);
+}
+
+.icons div:hover, .icons a div:hover {
+    background: var(--primary);
+    color: #fff;
+    transform: rotate(15deg);
+}
+
+#menu-btn {
+    display: none;
+}
+
+/* --- 5. HERO SECTION --- */
+.hero {
+    /* Note: Background image is handled inline in HTML or via JS for randomness */
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 0 5%;
+    margin-top: 0;
+    background-color: #111; /* Fallback */
+}
+
+/* Overlay to ensure text readability */
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 100%);
+    z-index: 0;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 60rem;
+    animation: fadeInRight 1s ease-out;
+}
+
+.hero-content h3 {
+    font-size: 2.5rem;
+    color: var(--primary);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    animation: slideUp 0.8s ease forwards;
+}
+
+.hero-content h1 {
+    font-size: 6rem;
+    color: #fff;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 2rem;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+}
+
+.hero-content p {
+    font-size: 1.6rem;
+    color: #eee;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    font-weight: 300;
+}
+
+/* --- 6. STATS / FEATURES SECTION --- */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    background: var(--bg-white);
+    padding: 4rem 5%;
+    margin-top: -5rem; /* Overlap effect */
+    position: relative;
+    z-index: 10;
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-box {
+    text-align: center;
+}
+.stat-box h2 {
+    font-size: 3.5rem;
+    color: var(--secondary);
+    font-weight: 800;
+}
+.stat-box p {
+    font-size: 1.4rem;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* --- 7. PREMIUM VEHICLE CARDS (The "Box") --- */
+/* This section handles the featured cars and inventory grid */
+
+.featured .box-container,
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); /* Responsive Grid */
+    gap: 3rem;
+    padding: 2rem 0;
+}
+
+/* The Card Container */
+.box {
+    background: var(--bg-white);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: var(--transition-smooth);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Hover Effect: Lift Up */
+.box:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* --- IMAGE FIX (CRITICAL) --- */
+.box .image {
+    height: 250px; /* Forces all images to be exactly this height */
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background: #f0f0f0; /* Loading placeholder color */
+}
+
+/* Image Zoom Effect */
+.box .image img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover; /* Ensures image fills box without stretching */
+    transition: transform 0.6s ease;
+}
+
+.box:hover .image img {
+    transform: scale(1.1); /* Subtle zoom */
+}
+
+/* Badge (e.g., "New" or "Sale") could be added here */
+.box .image::after {
+    content: ''; 
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+    opacity: 0;
+    transition: 0.3s;
+}
+.box:hover .image::after { opacity: 1; }
+
+/* Content Area */
+.box .content {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; /* Pushes button to bottom if text is short */
+}
+
+.box .content h3 {
+    font-size: 2rem;
+    color: var(--secondary);
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+/* Price Styling - Ensures 'Rs.' looks good */
+.box .content .price {
+    font-size: 2.2rem;
+    color: var(--primary);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    font-family: 'Poppins', sans-serif; /* Prevents square symbol */
+}
+
+/* Star Ratings */
+.box .content .stars {
+    margin-bottom: 1.5rem;
+}
+.box .content .stars i {
+    font-size: 1.4rem;
+    color: var(--accent);
+}
+
+/* Car Details Row (Fuel, Type) */
+.details-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 1rem 0;
+}
+
+.details-row span {
+    font-size: 1.3rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.details-row span i {
+    color: var(--primary);
+}
+
+/* Card Button */
+.box .content .btn {
+    width: 100%;
+    text-align: center;
+    margin-top: auto; /* Pushes to bottom */
+}
+
+/* --- 8. NEWSLETTER SECTION --- */
+.newsletter {
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1552519507-da3b142c6e3d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    padding: 8rem 5%;
+    text-align: center;
+    color: #fff;
+}
+
+.newsletter h3 {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+}
+.newsletter p {
+    font-size: 1.6rem;
+    margin-bottom: 3rem;
+    color: #ddd;
+}
+
+.newsletter form {
+    max-width: 60rem;
+    margin: 1rem auto;
+    background: #fff;
+    border-radius: 5rem;
+    display: flex;
+    padding: 0.5rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.newsletter form .email {
+    width: 100%;
+    padding: 0 2rem;
+    font-size: 1.6rem;
+    color: #333;
+    text-transform: none;
+    background: none;
+}
+
+.newsletter form .btn {
+    margin-top: 0;
+    border-radius: 5rem;
+    background: var(--primary);
+    padding: 1.2rem 3rem;
+}
+.newsletter form .btn:hover {
+    background: var(--secondary);
+}
+
+/* --- 9. FOOTER --- */
+.footer {
+    background: var(--secondary);
+    color: #fff;
+    padding-top: 6rem;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(25rem, 1fr));
+    gap: 3rem;
+    padding: 0 5%;
+}
+
+.footer-box h3 {
+    font-size: 2.2rem;
+    margin-bottom: 2rem;
+    color: #fff;
+}
+.footer-box h3 span { color: var(--primary); }
+
+.footer-box p {
+    font-size: 1.4rem;
+    color: #aaa;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+}
+
+.footer-box .share a {
+    height: 4.5rem; width: 4.5rem;
+    line-height: 4.5rem;
+    font-size: 1.8rem;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    text-align: center;
+    transition: var(--transition-fast);
+    display: inline-block;
+}
+.footer-box .share a:hover {
+    background: var(--primary);
+    transform: rotate(360deg);
+}
+
+.footer-box .links {
+    display: block;
+    font-size: 1.5rem;
+    color: #aaa;
+    padding: 1rem 0;
+}
+.footer-box .links i {
+    color: var(--primary);
+    padding-right: .5rem;
+}
+.footer-box .links:hover {
+    color: var(--primary);
+    padding-left: 1rem;
+}
+
+.credit {
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    margin-top: 4rem;
+    padding: 2.5rem;
+    font-size: 1.5rem;
+    color: #aaa;
+    background: var(--secondary-light);
+}
+.credit span { color: var(--primary); }
+
+/* --- 10. ANIMATIONS (Keyframes) --- */
+@keyframes slideUp {
+    0% { transform: translateY(50px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeInRight {
+    0% { transform: translateX(-50px); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+
+/* --- 11. RESPONSIVE MEDIA QUERIES --- */
+
+@media (max-width: 991px) {
+    html { font-size: 55%; }
+    .header { padding: 2rem; }
+    .section { padding: 4rem 2rem; }
+}
+
+@media (max-width: 768px) {
+    #menu-btn {
+        display: block;
+        color: var(--secondary);
+        font-size: 2.5rem;
+        cursor: pointer;
+    }
+
+    .navbar {
+        position: absolute;
+        top: 99%; left: 0; right: 0;
+        background: var(--bg-white);
+        border-top: 1px solid rgba(0,0,0,0.1);
+        clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+        flex-direction: column;
+        padding: 2rem;
+        transition: 0.3s ease-in-out;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .navbar.active {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .navbar a {
+        display: block;
+        margin: 1.5rem 0;
+        font-size: 2rem;
+        text-align: center;
+    }
+
+    .hero-content h1 { font-size: 4rem; }
+    .stats-container { margin-top: 2rem; }
+    
+    .newsletter form {
+        flex-direction: column;
+        background: transparent;
+        box-shadow: none;
+    }
+    .newsletter form .email {
+        background: #fff;
+        border-radius: 5rem;
+        margin-bottom: 1rem;
+        padding: 1.5rem;
+    }
+    .newsletter form .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 450px) {
+    html { font-size: 50%; }
+    .hero-content h1 { font-size: 3.5rem; }
+    .heading { font-size: 3rem; }
+}
+
+/* --- 12. SPECIAL UTILITIES (Loaders & Alerts) --- */
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Success/Error Message Styling */
+.alert {
+    padding: 1rem 2rem;
+    border-radius: var(--border-radius-sm);
+    margin: 1rem 0;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+}
+.alert-error {
+    background: #fee2e2;
+    color: var(--danger);
+    border: 1px solid #fecaca;
+}
+.alert-success {
+    background: #d1fae5;
+    color: var(--success);
+    border: 1px solid #a7f3d0;
+}
+/* --- COMPARE BUTTONS --- */
+.btn-compare {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 5px;
+    transition: 0.3s;
+}
+.btn-compare:hover {
+    background: #555;
+    transform: translateY(-2px);
+}
+
+/* --- COMPARISON PAGE STYLES --- */
+.compare-container {
+    max-width: 1200px;
+    margin: 120px auto 50px; /* Top margin for fixed navbar */
+    padding: 0 20px;
+}
+
+.compare-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.compare-table-wrapper {
+    overflow-x: auto; /* Scrollable on mobile */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    background: white;
+}
+
+.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px; /* Ensures table doesn't squish too much */
+}
+
+.compare-table th, .compare-table td {
+    padding: 20px;
+    border: 1px solid #eee;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Left Column (Labels) */
+.compare-table th:first-child, 
+.compare-table td:first-child {
+    text-align: left;
+    font-weight: bold;
+    background: #f9f9f9;
+    width: 200px;
+    color: #555;
+}
+
+/* Header Row (Car Images) */
+.compare-table thead th {
+    background: #fff;
+    border-bottom: 3px solid #ff4d30;
+}
+
+.comp-img {
+    width: 100%;
+    max-width: 200px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.btn-remove-comp {
+    background: #fff;
+    border: 1px solid #ff4d30;
+    color: #ff4d30;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-top: 10px;
+}
+.btn-remove-comp:hover {
+    background: #ff4d30;
+    color: white;
+}
+/* =============================================================================
+   13. NEW ADDITIONS (FILTERS, TOASTS, & FLOATING BAR)
+============================================================================= */
+
+/* --- A. SEARCH & FILTER SECTION STYLES --- */
+.filter-section {
+    background: var(--bg-white);
+    padding: 2rem;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 3rem;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    align-items: end;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--secondary);
+    margin-bottom: 0.5rem;
+}
+
+.filter-group select, 
+.filter-group input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    font-size: 1.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--border-radius-sm);
+    background: #f8fafc;
+    color: var(--text-main);
+    transition: var(--transition-fast);
+    font-family: 'Poppins', sans-serif;
+}
+
+.filter-group select:focus, 
+.filter-group input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 77, 48, 0.1);
+}
+
+/* --- B. FLOATING COMPARISON BAR (Sticky Bottom) --- */
+.compare-bar {
+    position: fixed;
+    bottom: -100px; /* Hidden by default */
+    left: 0;
+    width: 100%;
+    background: rgba(15, 23, 42, 0.95); /* var(--secondary) with opacity */
+    backdrop-filter: blur(10px);
+    padding: 1.5rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 9999;
+    transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.2);
+}
+
+.compare-bar.active {
+    bottom: 0;
+}
+
+.compare-info {
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: 500;
+}
+
+.compare-info span {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 2rem;
+    margin-right: 0.5rem;
+}
+
+.compare-actions {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.btn-clear {
+    background: transparent;
+    color: #cbd5e1;
+    border: 1px solid #475569;
+    padding: 0.8rem 2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.btn-clear:hover {
+    background: #475569;
+    color: #fff;
+}
+
+/* --- C. TOAST NOTIFICATIONS --- */
+.toast-container {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    background: var(--bg-white);
+    color: var(--text-main);
+    padding: 1.5rem 2.5rem;
+    border-left: 5px solid var(--primary);
+    border-radius: 4px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 300px;
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    font-weight: 500;
+}
+
+.toast.show {
+    transform: translateX(0);
+}
+
+.toast i {
+    color: var(--success);
+    font-size: 2rem;
+}
+
+.toast.error {
+    border-left-color: var(--danger);
+}
+.toast.error i {
+    color: var(--danger);
+}
+
+/* --- D. ENHANCED CARD STATES --- */
+
+/* Style for when a car is selected for comparison */
+.box.selected-for-compare {
+    border: 2px solid var(--primary);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.box.selected-for-compare .btn-compare {
+    background: var(--primary);
+    color: #fff;
+}
+
+.box.selected-for-compare .btn-compare::before {
+    content: "\f00c"; /* FontAwesome Checkmark */
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-right: 5px;
+}
+
+/* --- E. RESPONSIVE TABLE ADJUSTMENTS --- */
+@media (max-width: 768px) {
+    .compare-table th, .compare-table td {
+        font-size: 1.3rem;
+        padding: 10px;
+    }
+    
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+    
+    .compare-bar {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+        padding: 2rem;
+    }
+}
+/* =============================================================================
+   14. BREADCRUMB NAVIGATION (For Inner Pages like Fluids)
+============================================================================= */
+
+.breadcrumb {
+    margin-top: var(--nav-height); /* Pushes it below the fixed header */
+    padding: 1.5rem 9%;
+    background: #f1f5f9;
+    font-size: 1.5rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.breadcrumb a {
+    color: var(--secondary);
+    font-weight: 500;
+    transition: var(--transition-fast);
+}
+
+.breadcrumb a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.breadcrumb span {
+    color: var(--text-light);
+}
+
+.breadcrumb .current {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Adjust the page content to sit below this new bar */
+.breadcrumb + .section, 
+.breadcrumb + div {
+    padding-top: 2rem; 
+}
+/* ==========================================================================
+   COMPARE BAR & MODALS (Add to bottom of style.css)
+   ========================================================================== */
+
+/* --- Floating Comparison Bar --- */
+.compare-bar {
+    position: fixed;
+    bottom: -120px; /* Hidden by default */
+    left: 0;
+    right: 0;
+    background: #fff;
+    padding: 1.5rem 9%;
+    box-shadow: 0 -5px 25px rgba(0,0,0,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: bottom 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2000;
+    border-top: 3px solid var(--primary);
+}
+
+.compare-bar.active {
+    bottom: 0; /* Slides up when active */
+}
+
+.selected-items {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.selected-thumb {
+    width: 6rem;
+    height: 6rem;
+    object-fit: contain;
+    border: 1px solid #eee;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+
+.compare-controls {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.compare-text {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.btn-compare {
+    background: var(--primary);
+    color: #fff;
+    padding: 1.2rem 3rem;
+    font-size: 1.5rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-compare:hover {
+    background: #e6391d;
+}
+
+.btn-clear-compare {
+    background: transparent;
+    color: #666;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 1.4rem;
+}
+
+/* --- Comparison & Details Modals --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 3000;
+    display: none; /* Controlled by JS */
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+}
+
+.modal-content {
+    background: #fff;
+    width: 95%;
+    max-width: 1100px;
+    border-radius: 1rem;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    padding: 3rem;
+    animation: modalFadeIn 0.3s ease;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.close-modal {
+    position: absolute;
+    top: 1.5rem;
+    right: 2rem;
+    font-size: 3.5rem;
+    cursor: pointer;
+    color: #333;
+    line-height: 1;
+}
+
+/* Comparison Table */
+.comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+    table-layout: fixed;
+}
+
+.comp-table th, .comp-table td {
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid #eee;
+    font-size: 1.4rem;
+}
+
+.comp-table th {
+    background: #f8f8f8;
+    width: 15rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.comp-table td img {
+    height: 12rem;
+    object-fit: contain;
+    margin-bottom: 1rem;
+}
+
+/* Responsive Fix for Mobile */
+@media (max-width: 768px) {
+    .compare-bar {
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .selected-items {
+        justify-content: center;
+    }
+}

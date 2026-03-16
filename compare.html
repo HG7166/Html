@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Vehicles | AutoPrime</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        :root {
+            --primary-orange: #ff4d30;
+            --dark-bg: #1a1a1a;
+            --light-gray: #f9f9f9;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f6f8;
+        }
+
+        /* --- HERO SECTION --- */
+        .page-header {
+            background: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 40vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            margin-top: 0; 
+            padding-top: 80px;
+        }
+
+        .page-header h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* --- COMPARISON CONTAINER --- */
+        .compare-section {
+            padding: 4rem 5%;
+            margin-top: -60px; 
+            position: relative;
+            z-index: 10;
+        }
+
+        .compare-wrapper {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            overflow: hidden; 
+            overflow-x: auto; 
+        }
+
+        /* --- THE COMPARISON TABLE --- */
+        table.compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px; 
+            table-layout: fixed;
+        }
+
+        .compare-table th {
+            padding: 2rem;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 3px solid var(--primary-orange);
+            width: 25%; 
+            vertical-align: bottom;
+        }
+        
+        .compare-table th:first-child, 
+        .compare-table td:first-child {
+            width: 20%;
+            background: #fcfcfc;
+            text-align: left;
+            padding-left: 2rem;
+            font-weight: 600;
+            color: #444;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .car-header-img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain; 
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+        
+        .car-header-img:hover {
+            transform: scale(1.03);
+        }
+
+        .car-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #222;
+        }
+
+        .car-price {
+            font-size: 1.3rem;
+            color: var(--primary-orange);
+            font-weight: 800;
+        }
+
+        .compare-table td {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            color: #666;
+            font-size: 1.1rem;
+            transition: background 0.2s;
+        }
+
+        .compare-table tr:nth-child(even) td {
+            background-color: #fcfcfc;
+        }
+
+        .compare-table tr:hover td {
+            background-color: #fff9f0; 
+            color: #000;
+        }
+
+        .feature-icon {
+            width: 25px;
+            color: var(--primary-orange);
+            margin-right: 10px;
+        }
+
+        .remove-btn {
+            background: transparent;
+            color: #999;
+            border: 2px solid #eee;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .remove-btn:hover {
+            border-color: red;
+            color: red;
+            background: rgba(255,0,0,0.05);
+        }
+
+        .action-btn {
+            background: var(--dark-bg);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-orange);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .controls-area {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn-outline {
+            border: 2px solid var(--dark-bg);
+            padding: 10px 30px;
+            background: transparent;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 5px;
+        }
+        .btn-outline:hover {
+            background: var(--dark-bg);
+            color: white;
+        }
+        
+        /* New CSS for Nav Counter Badge */
+        .nav-counter {
+            background: var(--primary-orange);
+            color: white;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div id="menu-btn" class="fas fa-bars"></div>
+        <a href="index.html" class="logo">Auto<span>Prime</span> <i class="fas fa-car-side"></i></a>
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="compare.html">Compare <span id="compare-nav-count" class="nav-counter">0</span></a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="icons">
+            <a href="inventory.html" class="fas fa-arrow-left" title="Back to Inventory"></a>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <h1>Spec Showdown</h1>
+        <p>Compare features, performance, and price side-by-side.</p>
+    </section>
+
+    <section class="compare-section" id="compare-container">
+        <div class="loading-spinner" style="text-align: center; font-size: 2rem; color: var(--primary-orange);">
+            <i class="fas fa-circle-notch fa-spin"></i> Loading Data...
+        </div>
+    </section>
+
+    <section class="footer">
+        <div class="footer-container">
+            <div class="footer-box">
+                <h3>Auto<span>Prime</span></h3>
+                <p>Experience the thrill of the drive.</p>
+            </div>
+            <div class="footer-box">
+                <h3>Contact</h3>
+                <a href="#" class="links"> <i class="fas fa-phone"></i> +91 98765 43210 </a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ADDED FUNCTION TO UPDATE NAVBAR COUNT
+        function updateNavCount(count) {
+            const countBadge = document.getElementById('compare-nav-count');
+            if(countBadge) {
+                countBadge.innerText = count;
+                countBadge.style.display = count > 0 ? 'inline-block' : 'none'; // Hide if 0
+            }
+        }
+
+        async function loadComparison() {
+            const container = document.getElementById('compare-container');
+            const compareIDs = JSON.parse(localStorage.getItem("compareList")) || [];
+
+            // Trigger the navbar update
+            updateNavCount(compareIDs.length);
+
+            if (compareIDs.length === 0) {
+                container.innerHTML = `
+                    <div class="compare-wrapper empty-state">
+                        <i class="fas fa-road"></i>
+                        <h2>Garage is Empty</h2>
+                        <p>You haven't selected any vehicles to compare yet.</p>
+                        <br>
+                        <a href="inventory.html" class="action-btn" style="width: auto; padding: 10px 40px; display: inline-block;">Go to Inventory</a>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                // FIXED THE PATH HERE: Changed 'js/cars.json' to 'cars.json'
+                const response = await fetch('cars.json');
+                if (!response.ok) throw new Error("Could not load car data");
+                
+                const allCars = await response.json();
+                
+                const selectedCars = allCars.filter(car => 
+                    compareIDs.map(String).includes(String(car.id))
+                );
+
+                if (selectedCars.length === 0) {
+                    container.innerHTML = `
+                        <div class="compare-wrapper empty-state">
+                            <h2>Vehicles Not Found</h2>
+                            <p>The selected items may have been removed or updated.</p>
+                            <button onclick="clearComparison()" class="btn-outline">Reset Comparison</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                renderProfessionalTable(selectedCars, container);
+
+            } catch (error) {
+                console.error("Comparison Error:", error);
+                container.innerHTML = '<div class="empty-state">System Error. Check console for details.</div>';
+            }
+        }
+
+        function renderProfessionalTable(cars, container) {
+            let html = `<div class="compare-wrapper"><table class="compare-table">`;
+
+            // --- 1. HEADER ROW ---
+            html += `<thead><tr>`;
+            html += `<th><span style="font-size:1.5rem; color:#333;">Features</span></th>`; 
+            
+            cars.forEach(car => {
+                const priceDisplay = isNaN(car.price) ? car.price : `₹${Number(car.price).toLocaleString('en-IN')}`;
+                html += `
+                    <th>
+                        <img src="${car.image || 'images/default-car.png'}" alt="${car.name}" class="car-header-img">
+                        <div class="car-title">${car.name}</div>
+                        <div class="car-price">${priceDisplay}</div>
+                        <button class="remove-btn" onclick="removeCar('${car.id}')">
+                            <i class="fas fa-times"></i> Remove
+                        </button>
+                    </th>
+                `;
+            });
+            html += `</tr></thead>`;
+
+            // --- 2. DATA BODY ---
+            html += `<tbody>`;
+
+            const createRow = (label, icon, key) => {
+                let row = `<tr>`;
+                row += `<td><i class="fas ${icon} feature-icon"></i> ${label}</td>`;
+                cars.forEach(car => {
+                    let val = car[key] || 'Not Specified';
+                    row += `<td>${val}</td>`;
+                });
+                row += `</tr>`;
+                return row;
+            };
+
+            html += createRow('Category', 'fa-car', 'type');          // Changed to 'type'
+            html += createRow('Transmission', 'fa-cogs', 'transmission');
+            html += createRow('Top Speed', 'fa-tachometer-alt', 'speed'); // Changed to 'speed'
+            html += createRow('Engine', 'fa-microchip', 'engine');
+            
+            // Re-added Fuel Row using 'fuelType' key which exists in the JSON you shared previously
+            html += createRow('Fuel Type', 'fa-gas-pump', 'fuelType'); 
+            
+            // Action Row
+            html += `<tr><td><i class="fas fa-info-circle feature-icon"></i> View Page</td>`;
+            cars.forEach(car => {
+                html += `<td><a href="details.html?id=${car.id}" class="action-btn" style="display:block; text-decoration:none;">Full Details</a></td>`;
+            });
+            html += `</tr>`;
+
+            html += `</tbody></table></div>`;
+
+            // Footer Controls
+            html += `
+                <div class="controls-area">
+                    <button class="btn-outline" onclick="clearComparison()">Clear All Selection</button>
+                    <p style="margin-top:15px; font-size:1.2rem; color:#888;">Showing ${cars.length} of 3 limit</p>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // --- ACTIONS ---
+        function removeCar(id) {
+            let list = JSON.parse(localStorage.getItem("compareList")) || [];
+            list = list.filter(itemId => String(itemId) !== String(id));
+            localStorage.setItem("compareList", JSON.stringify(list));
+            loadComparison(); 
+        }
+
+        function clearComparison() {
+            if(confirm("Are you sure you want to clear your comparison list?")) {
+                localStorage.removeItem("compareList");
+                loadComparison();
+            }
+        }
+
+        // Initialize on load
+        loadComparison();
+    </script>
+</body>
+</html>

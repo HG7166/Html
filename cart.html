@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #ff4d30;
+            --dark: #0f0f0f;
+            --bg-white: #ffffff;
+            --text-main: #333;
+            --nav-height: 8rem; 
+            --border-radius-sm: 0.5rem;
+            --border-radius-lg: 1rem;
+            --shadow-sm: 0 .2rem .5rem rgba(0,0,0,0.1);
+            --shadow-md: 0 .5rem 1.5rem rgba(0,0,0,0.1);
+            --success: #2ecc71;
+            --blue: #3498db;
+            --danger: #e74c3c;
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            outline: none; border: none;
+            text-decoration: none;
+        }
+
+        html { 
+            font-size: 62.5%; 
+            overflow-x: hidden; 
+            scroll-behavior: smooth; 
+        }
+
+        body {
+            background: #f8f9fa;
+            font-size: 1.6rem; 
+            color: var(--text-main);
+        }
+
+        /* --- HEADER STYLES --- */
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: #fff; padding: 0 9%;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.1);
+            height: var(--nav-height);
+        }
+        .header .logo { font-size: 2.5rem; font-weight: bolder; color: var(--text-main); }
+        .header .logo span { color: var(--primary); }
+        .header .navbar a { font-size: 1.7rem; color: var(--text-main); margin: 0 1.5rem; transition: color 0.3s; }
+        .header .navbar a:hover { color: var(--primary); }
+        .header .icons a { font-size: 2.5rem; color: var(--text-main); margin-left: 2rem; transition: color 0.3s; }
+        .header .icons a:hover { color: var(--primary); }
+        #menu-btn { display: none; font-size: 2.5rem; color: var(--text-main); cursor: pointer; }
+        
+        .badge {
+            background: var(--primary); color: white;
+            border-radius: 50%; padding: 0.2rem 0.6rem;
+            font-size: 1.2rem; position: absolute; top: -0.5rem; right: -1rem;
+            font-weight: 600;
+        }
+        .icons div { position: relative; }
+
+        /* --- CART SPECIFIC STYLES --- */
+        .page-header-small {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 30vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: var(--nav-height);
+        }
+        .page-header-small h1 {
+            color: white;
+            font-size: 3.5rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.2rem;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+            padding: 5rem 9%;
+            min-height: 60vh;
+        }
+
+        .cart-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .section-header-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 0.5rem;
+        }
+        .section-title {
+            font-size: 1.8rem; font-weight: 600; color: #555; 
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 2rem;
+            background: var(--bg-white);
+            padding: 2rem;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .cart-item:hover { transform: translateY(-0.3rem); box-shadow: var(--shadow-md); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(1rem); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cart-item img {
+            width: 18rem;
+            height: 12rem;
+            object-fit: cover; 
+            border-radius: 0.5rem;
+            background: #f9f9f9;
+        }
+
+        .item-details { display: flex; flex-direction: column; justify-content: center; }
+        .item-details h3 { font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem; }
+        .item-details .price { color: var(--primary); font-size: 1.8rem; font-weight: 700; }
+        .item-details .meta { color: #888; font-size: 1.4rem; margin-top: 0.8rem; }
+        
+        .item-tag {
+            font-size: 1.1rem; font-weight: bold; padding: 0.3rem 0.8rem; border-radius: 0.3rem; margin-bottom: 0.8rem; display: inline-block; letter-spacing: 0.05rem;
+        }
+        .tag-car { background: #e3f2fd; color: #1976d2; }
+        .tag-fluid { background: #e8f5e9; color: #2e7d32; }
+
+        .remove-btn {
+            position: absolute;
+            top: 2rem; right: 2rem;
+            color: var(--danger);
+            background: rgba(231, 76, 60, 0.1);
+            border: none;
+            width: 3.5rem; height: 3.5rem;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .remove-btn:hover { background: var(--danger); color: white; transform: scale(1.1); }
+
+        .clear-cart-btn {
+            background: none;
+            color: var(--danger);
+            font-size: 1.4rem;
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .clear-cart-btn:hover { color: #c0392b; }
+
+        .order-summary {
+            background: var(--bg-white);
+            padding: 3rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid #eee;
+            height: fit-content;
+            position: sticky;
+            top: 10rem;
+        }
+        .order-summary h2 { font-size: 2rem; margin-bottom: 2rem; border-bottom: 2px solid #eee; padding-bottom: 1rem; }
+        
+        .summary-row { display: flex; justify-content: space-between; font-size: 1.5rem; margin-bottom: 1.5rem; color: #555; }
+        .summary-row.total { font-weight: 800; font-size: 1.8rem; color: var(--text-main); border-top: 2px solid #eee; padding-top: 1.5rem; margin-top: 1rem; }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            padding: 1.2rem 3rem;
+            font-size: 1.6rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.3s;
+            border: 1px solid transparent;
+        }
+        .btn:hover { background: #e0442a; }
+        .btn:disabled, .btn.disabled { background: #ccc; cursor: not-allowed; }
+
+        .empty-cart {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 8rem 2rem;
+            background: var(--bg-white);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: none;
+        }
+        .empty-cart i { font-size: 8rem; color: #ddd; margin-bottom: 2rem; }
+        .empty-cart h2 { font-size: 2.4rem; color: #555; margin-bottom: 1rem; }
+        .empty-cart p { font-size: 1.5rem; color: #888; margin-bottom: 3rem; }
+        .empty-btn-group { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+
+        .toast {
+            position: fixed; top: 10rem; right: 2rem;
+            background: #fff; border-left: 0.5rem solid var(--primary);
+            padding: 1.5rem 2.5rem;
+            box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.15);
+            font-size: 1.5rem; color: var(--text-main);
+            transform: translateX(150%); transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex; align-items: center; gap: 1.5rem;
+            z-index: 3000;
+            border-radius: 0.4rem;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast i { font-size: 2rem; }
+
+        @media (max-width: 991px) {
+            html { font-size: 55%; }
+            .header { padding: 2rem; height: auto; }
+            #menu-btn { display: block; }
+            .navbar {
+                position: absolute; top: 100%; left: 0; right: 0;
+                background: #fff; border-top: 1px solid #ddd;
+                clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+                transition: 0.2s linear;
+            }
+            .navbar.active { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+            .navbar a { display: block; margin: 2rem; font-size: 2rem; text-align: center; }
+            .cart-layout { grid-template-columns: 1fr; padding: 3rem 2rem; }
+            .order-summary { position: static; margin-top: 2rem; }
+            .cart-item { flex-direction: column; align-items: center; text-align: center; }
+            .cart-item img { width: 100%; height: 20rem; }
+            .item-details { align-items: center; }
+            .remove-btn { top: 1rem; right: 1rem; background: #fff; box-shadow: 0 0.2rem 0.5rem rgba(0,0,0,0.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-msg">Message</span>
+    </div>
+
+    <header class="header">
+        <div id="menu-btn" class="fas fa-bars"></div>
+        <a href="index.html" class="logo">Auto<span>Prime</span> <i class="fas fa-car-side"></i></a>
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="fluids.html">Fluids</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="icons">
+            <a href="cart.html"><div class="fas fa-shopping-cart" style="color:var(--primary);"><span id="cart-count" class="badge">0</span></div></a>
+            <a href="login.html" id="auth-icon" style="margin-left: 1.5rem;"><i class="fas fa-user"></i></a>
+        </div>
+    </header>
+
+    <div class="page-header-small">
+        <h1>My Cart</h1>
+    </div>
+
+    <section class="cart-layout">
+        
+        <div class="cart-container">
+            <div id="cart-actions-header" style="text-align: right; margin-bottom: 2rem; display: none;">
+                <button class="clear-cart-btn" onclick="clearEntireCart()">
+                    <i class="fas fa-trash-alt"></i> Empty Entire Cart
+                </button>
+            </div>
+
+            <div id="vehicle-section">
+                <div class="section-header-wrapper">
+                    <h3 class="section-title"><i class="fas fa-car"></i> Vehicle Bookings</h3>
+                </div>
+                <div id="vehicle-list" class="cart-list"></div>
+            </div>
+
+            <div id="fluid-section" style="margin-top: 4rem;">
+                <div class="section-header-wrapper">
+                    <h3 class="section-title"><i class="fas fa-oil-can"></i> Fluids & Essentials</h3>
+                </div>
+                <div id="fluid-list" class="cart-list"></div>
+            </div>
+            
+            <div id="empty-cart" class="empty-cart">
+                <i class="fas fa-shopping-basket"></i>
+                <h2>Your cart is currently empty</h2>
+                <p>Looks like you haven't added anything to your cart yet.</p>
+                <div class="empty-btn-group">
+                    <a href="inventory.html" class="btn"><i class="fas fa-car"></i> Browse Cars</a>
+                    <a href="fluids.html" class="btn" style="background: var(--blue);"><i class="fas fa-tint"></i> Browse Fluids</a>
+                </div>
+            </div>
+        </div>
+
+        <aside class="order-summary" id="order-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-row">
+                <span>Total Items</span>
+                <span id="summary-count">0</span>
+            </div>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="summary-subtotal">₹0</span>
+            </div>
+            <div class="summary-row">
+                <span>Estimated Tax (18%)</span>
+                <span id="summary-tax">₹0</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total Estimate</span>
+                <span id="summary-total">₹0</span>
+            </div>
+            
+            <button id="checkout-btn" class="btn" onclick="handleCheckoutClick()" style="width:100%; margin-top: 2rem;">
+                Proceed to Checkout <i class="fas fa-arrow-right"></i>
+            </button>
+        </aside>
+
+    </section>
+
+    <section class="footer" id="global-footer" style="padding: 3rem 9%; background:var(--bg-white); border-top: 1px solid #eee; text-align:center; margin-top: 4rem;">
+        <div class="credit" style="font-size: 1.5rem; color: #777;"> Created by <span>AutoPrime Team</span> | All Rights Reserved </div>
+    </section>
+
+    <script>
+        // 1. Navbar Toggle Logic
+        let menuBtn = document.querySelector('#menu-btn');
+        let navbar = document.querySelector('.navbar');
+        if(menuBtn){
+            menuBtn.onclick = () => {
+                menuBtn.classList.toggle('fa-times');
+                navbar.classList.toggle('active');
+            }
+        }
+
+        // --- UPDATED HELPER FUNCTIONS ---
+        // Safely parse localStorage and FORCE it to be an array 
+        // (Solves issue if fluids were accidentally saved as a single object)
+        function getLocalStorageData(key) {
+            try {
+                const data = localStorage.getItem(key);
+                if (!data) return [];
+                const parsed = JSON.parse(data);
+                return Array.isArray(parsed) ? parsed : [parsed]; 
+            } catch (e) {
+                console.error(`Error parsing ${key} from localStorage`, e);
+                return [];
+            }
+        }
+
+        // Extracts only numbers from a price string (e.g., "Rs. 500" -> 500)
+        function cleanPrice(price) {
+            if (!price) return 0;
+            const cleaned = price.toString().replace(/[^0-9.]/g, '');
+            return Number(cleaned) || 0;
+        }
+
+        function formatCurrency(amount) {
+            return Number(amount).toLocaleString('en-IN');
+        }
+
+        // 2. Main Cart Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCart();
+            checkLoginState();
+        });
+
+        function checkLoginState() {
+            if(localStorage.getItem('userLoggedIn') === 'true') {
+                document.getElementById('auth-icon').style.color = 'var(--primary)';
+            }
+        }
+
+        function loadCart() {
+            const myBookings = getLocalStorageData('myBookingList');
+            const myFluids = getLocalStorageData('myCart'); 
+            
+            const vehicleSection = document.getElementById('vehicle-section');
+            const fluidSection = document.getElementById('fluid-section');
+            const vehicleList = document.getElementById('vehicle-list');
+            const fluidList = document.getElementById('fluid-list');
+            const cartActionsHeader = document.getElementById('cart-actions-header');
+            
+            const emptyState = document.getElementById('empty-cart');
+            const summaryPanel = document.getElementById('order-summary');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            
+            // Update Total Count Badge
+            const totalCount = myBookings.length + myFluids.length;
+            document.getElementById('cart-count').innerText = totalCount;
+
+            // Handle Empty State
+            if (totalCount === 0) {
+                vehicleSection.style.display = 'none';
+                fluidSection.style.display = 'none';
+                cartActionsHeader.style.display = 'none';
+                
+                checkoutBtn.classList.add('disabled');
+                checkoutBtn.onclick = null;
+                
+                emptyState.style.display = 'block';
+                updateSummary([], []);
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            cartActionsHeader.style.display = 'block';
+            checkoutBtn.classList.remove('disabled');
+            checkoutBtn.onclick = handleCheckoutClick;
+
+            // --- RENDER VEHICLES ---
+            if(myBookings.length > 0) {
+                vehicleSection.style.display = 'block';
+                vehicleList.innerHTML = '';
+                myBookings.forEach((car, index) => {
+                    let price = cleanPrice(car.price);
+                    let name = car.name || car.title || 'Vehicle';
+                    
+                    const html = `
+                        <div class="cart-item">
+                            <img src="${car.image || 'https://placehold.co/180x120?text=No+Image'}" alt="${name}">
+                            <div class="item-details">
+                                <div><span class="item-tag tag-car">VEHICLE</span></div>
+                                <h3>${name}</h3>
+                                <div class="price">₹${formatCurrency(price)}</div>
+                                <div class="meta">
+                                    <i class="fas fa-gas-pump"></i> ${car.fuel || 'N/A'} &nbsp;|&nbsp; 
+                                    <i class="fas fa-cogs"></i> ${car.transmission || 'N/A'}
+                                </div>
+                            </div>
+                            <button class="remove-btn" onclick="removeBooking(${index})" title="Remove Vehicle">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    vehicleList.innerHTML += html;
+                });
+            } else {
+                vehicleSection.style.display = 'none';
+            }
+
+            // --- RENDER FLUIDS ---
+            if(myFluids.length > 0) {
+                fluidSection.style.display = 'block';
+                fluidList.innerHTML = '';
+                myFluids.forEach((item, index) => {
+                    let price = cleanPrice(item.price);
+                    let name = item.name || item.title || 'Fluid / Accessory'; // Added fallback for names
+                    
+                    const html = `
+                        <div class="cart-item">
+                            <img src="${item.image || 'https://placehold.co/180x120?text=No+Image'}" alt="${name}">
+                            <div class="item-details">
+                                <div><span class="item-tag tag-fluid">PRODUCT</span></div>
+                                <h3>${name}</h3>
+                                <div class="price">₹${formatCurrency(price)}</div>
+                                <div class="meta">
+                                    ${item.grade || 'Standard'} | ${item.type || 'Essential'}
+                                </div>
+                            </div>
+                            <button class="remove-btn" onclick="removeFluid(${index})" title="Remove Product">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    fluidList.innerHTML += html;
+                });
+            } else {
+                fluidSection.style.display = 'none';
+            }
+
+            updateSummary(myBookings, myFluids);
+        }
+
+        function updateSummary(bookings, fluids) {
+            let subtotal = 0;
+            
+            bookings.forEach(b => subtotal += cleanPrice(b.price));
+            fluids.forEach(f => subtotal += cleanPrice(f.price));
+
+            const tax = subtotal * 0.18;
+            const total = subtotal + tax;
+
+            document.getElementById('summary-count').innerText = bookings.length + fluids.length;
+            document.getElementById('summary-subtotal').innerText = '₹' + formatCurrency(subtotal);
+            document.getElementById('summary-tax').innerText = '₹' + formatCurrency(tax);
+            document.getElementById('summary-total').innerText = '₹' + formatCurrency(total);
+        }
+
+        // 3. Remove Functions
+        window.removeBooking = function(index) {
+            let list = getLocalStorageData('myBookingList');
+            list.splice(index, 1); 
+            localStorage.setItem('myBookingList', JSON.stringify(list)); 
+            loadCart();
+            showToast("Vehicle removed from cart", "info");
+        }
+
+        window.removeFluid = function(index) {
+            let list = getLocalStorageData('myCart');
+            list.splice(index, 1); 
+            localStorage.setItem('myCart', JSON.stringify(list)); 
+            loadCart();
+            showToast("Product removed from cart", "info");
+        }
+
+        window.clearEntireCart = function() {
+            if(confirm("Are you sure you want to empty your entire cart?")) {
+                localStorage.removeItem('myBookingList');
+                localStorage.removeItem('myCart');
+                loadCart();
+                showToast("Cart has been emptied", "info");
+            }
+        }
+
+        // 4. Checkout Logic
+        window.handleCheckoutClick = function() {
+            const isLoggedIn = localStorage.getItem('userLoggedIn');
+
+            if (isLoggedIn === 'true') {
+                window.location.href = 'checkout.html';
+            } else {
+                showToast("Please Login to continue!", "error");
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+            }
+        }
+
+        // 5. Toast Notification
+        window.showToast = function(message, type) {
+            const toast = document.getElementById('toast');
+            const msgSpan = document.getElementById('toast-msg');
+            const icon = toast.querySelector('i');
+
+            msgSpan.innerText = message;
+            
+            if(type === 'error') {
+                toast.style.borderLeftColor = 'var(--danger)';
+                icon.className = 'fas fa-exclamation-triangle';
+                icon.style.color = 'var(--danger)';
+            } else {
+                toast.style.borderLeftColor = 'var(--primary)';
+                icon.className = 'fas fa-check-circle';
+                icon.style.color = 'var(--primary)';
+            }
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback | AutoPrime 2026</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .feedback-box {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .stars {
+            font-size: 30px;
+            color: #ccc;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        .stars i.active { color: #ffb703; }
+        .stars i:hover { color: #ffb703; }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="global-header"></div>
+
+    <div class="container">
+        <div class="section-title">We Value Your Feedback</div>
+        
+        <div class="feedback-box">
+            <h3>Rate your experience</h3>
+            <div class="stars" id="star-container">
+                <i class="fas fa-star" data-value="1"></i>
+                <i class="fas fa-star" data-value="2"></i>
+                <i class="fas fa-star" data-value="3"></i>
+                <i class="fas fa-star" data-value="4"></i>
+                <i class="fas fa-star" data-value="5"></i>
+            </div>
+            
+            <form id="feedback-form">
+                <input type="hidden" id="rating-value" value="0">
+                <input type="text" id="user-name" placeholder="Your Name (Optional)" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #ddd; border-radius:5px;">
+                <textarea id="comments" rows="4" placeholder="Tell us what you liked or what we can improve..." required></textarea>
+                <button type="submit" class="btn primary-btn" style="width:100%">Submit Review</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="global-footer"></div>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import { db, collection, addDoc, serverTimestamp } from './js/firebase-config.js';
+
+        // Star Rating Logic
+        const stars = document.querySelectorAll('.stars i');
+        const ratingInput = document.getElementById('rating-value');
+
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const val = star.getAttribute('data-value');
+                ratingInput.value = val;
+                
+                stars.forEach(s => {
+                    if(s.getAttribute('data-value') <= val) {
+                        s.classList.add('active');
+                    } else {
+                        s.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // Submit Logic
+        document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const rating = ratingInput.value;
+            const name = document.getElementById('user-name').value || "Anonymous";
+            const comment = document.getElementById('comments').value;
+            const btn = e.target.querySelector('button');
+
+            if(rating === "0") {
+                alert("Please select a star rating.");
+                return;
+            }
+
+            btn.innerText = "Submitting...";
+            btn.disabled = true;
+
+            try {
+                await addDoc(collection(db, "feedback"), {
+                    name: name,
+                    rating: Number(rating),
+                    comment: comment,
+                    date: serverTimestamp()
+                });
+
+                alert("Thank you! Your feedback has been saved.");
+                window.location.href = "index.html";
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Error submitting feedback.");
+                btn.innerText = "Submit Review";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

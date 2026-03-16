@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Inventory | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* --- INVENTORY SPECIFIC STYLES --- */
+        .page-header {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 30vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            margin-top: var(--nav-height);
+        }
+
+        .page-header h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .breadcrumb {
+            font-size: 1.6rem;
+            margin-top: 1rem;
+            color: #ddd;
+        }
+        .breadcrumb a { color: var(--primary); }
+
+        .inventory-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 4rem;
+            padding: 5rem 5%;
+            align-items: start;
+        }
+
+        .sidebar {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 100px;
+        }
+
+        .filter-group {
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 2rem;
+        }
+        .filter-group:last-child { border: none; }
+
+        .filter-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            color: var(--secondary);
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+        
+        .filter-option input {
+            margin-right: 1rem;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 1.2rem 4rem 1.2rem 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            transition: 0.3s;
+        }
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(255, 77, 48, 0.1);
+        }
+        .search-box i {
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+
+        .results-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            background: var(--bg-white);
+            padding: 1.5rem 2rem;
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .results-count span {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sort-select {
+            padding: 0.8rem 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .mobile-filter-btn {
+            display: none;
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--secondary);
+            color: white;
+            text-align: center;
+            font-weight: 700;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 999;
+            cursor: pointer;
+        }
+
+        /* --- CARD STYLE (Reused from Main) --- */
+        .swiper-slide {
+            height: auto; 
+        }
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        @media (max-width: 991px) {
+            .inventory-layout { grid-template-columns: 1fr; }
+            .sidebar {
+                display: none;
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%;
+                height: 100vh;
+                z-index: 1001;
+                overflow-y: auto;
+                border-radius: 0;
+            }
+            .sidebar.active { display: block; }
+            .mobile-filter-btn { display: block; }
+            .close-sidebar {
+                display: block;
+                text-align: right;
+                font-size: 2rem;
+                margin-bottom: 1rem;
+                cursor: pointer;
+            }
+        }
+        @media (min-width: 992px) {
+            .close-sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div id="menu-btn" class="fas fa-bars"></div>
+        <a href="index.html" class="logo">Auto<span>Prime</span> <i class="fas fa-car-side"></i></a>
+
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="inventory.html" class="active">Inventory</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+
+        <div class="icons">
+            <a href="compare.html" title="Compare Vehicles" class="fas fa-exchange-alt"></a> <a href="profile.html" class="fas fa-user"></a>
+            <a href="cart.html"><div class="fas fa-shopping-cart"><span id="cart-count" class="badge">0</span></div></a>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <h1>Our Premium Fleet</h1>
+        <div class="breadcrumb">
+            <a href="index.html">Home</a> / Inventory
+        </div>
+    </section>
+
+    <section class="inventory-layout">
+        
+        <aside class="sidebar" id="sidebar-filters">
+            <div class="close-sidebar" onclick="toggleSidebar()"><i class="fas fa-times"></i></div>
+
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Search cars...">
+                <i class="fas fa-search"></i>
+            </div>
+
+            <div class="filter-group">
+                <div class="filter-title">Price Range</div>
+                <input type="range" id="price-range" min="500000" max="10000000" step="100000" style="width:100%">
+                <div style="display:flex; justify-content:space-between; font-size:1.2rem; margin-top:0.5rem; color:#666;">
+                    <span>₹5L</span>
+                    <span id="price-value">Any</span>
+                    <span>₹1Cr+</span>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <div class="filter-title">Body Type</div>
+                <label class="filter-option"><input type="checkbox" value="SUV" class="filter-check"> SUV</label>
+                <label class="filter-option"><input type="checkbox" value="Sedan" class="filter-check"> Sedan</label>
+                <label class="filter-option"><input type="checkbox" value="Hatchback" class="filter-check"> Hatchback</label>
+            </div>
+
+            <div class="filter-group">
+                <div class="filter-title">Fuel Type</div>
+                <label class="filter-option"><input type="checkbox" value="Petrol" class="filter-check"> Petrol</label>
+                <label class="filter-option"><input type="checkbox" value="Diesel" class="filter-check"> Diesel</label>
+                <label class="filter-option"><input type="checkbox" value="Electric" class="filter-check"> Electric</label>
+            </div>
+
+            <button class="btn" id="apply-filters" style="width:100%">Apply Filters</button>
+            <button class="btn secondary-btn" id="reset-filters" style="width:100%; margin-top:1rem;">Reset</button>
+        </aside>
+
+        <div class="inventory-content">
+            
+            <div class="results-top-bar">
+                <div class="results-count">Showing <span id="vehicle-count">0</span> Vehicles</div>
+                <select id="sort-price" class="sort-select">
+                    <option value="default">Sort By: Featured</option>
+                    <option value="low-high">Price: Low to High</option>
+                    <option value="high-low">Price: High to Low</option>
+                </select>
+            </div>
+
+            <div id="loader" class="loading-spinner"></div>
+
+            <div id="inventory-grid" class="inventory-grid">
+                </div>
+
+        </div>
+
+    </section>
+
+    <div class="mobile-filter-btn" onclick="toggleSidebar()">
+        <i class="fas fa-filter"></i> Filter Results
+    </div>
+
+    <section class="footer" id="global-footer">
+        <div class="footer-container">
+            <div class="footer-box">
+                <h3>Auto<span>Prime</span></h3>
+                <p>Experience the thrill of the drive with our premium selection of vehicles.</p>
+                <div class="share">
+                    <a href="#" class="fab fa-facebook-f"></a>
+                    <a href="#" class="fab fa-twitter"></a>
+                    <a href="#" class="fab fa-instagram"></a>
+                    <a href="#" class="fab fa-linkedin"></a>
+                </div>
+            </div>
+            <div class="footer-box">
+                <h3>Contact Info</h3>
+                <a href="#" class="links"> <i class="fas fa-phone"></i> +91 98765 43210 </a>
+                <a href="#" class="links"> <i class="fas fa-envelope"></i> sales@autoprime.com </a>
+                <a href="#" class="links"> <i class="fas fa-map-marker-alt"></i> Mumbai, India </a>
+            </div>
+            <div class="footer-box">
+                <h3>Quick Links</h3>
+                <a href="index.html" class="links"> <i class="fas fa-arrow-right"></i> Home </a>
+                <a href="inventory.html" class="links"> <i class="fas fa-arrow-right"></i> Inventory </a>
+                <a href="contact.html" class="links"> <i class="fas fa-arrow-right"></i> Contact </a>
+            </div>
+        </div>
+        <div class="credit"> Created by <span>AutoPrime Team</span> | All Rights Reserved </div>
+    </section>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar-filters').classList.toggle('active');
+        }
+        
+        // Navbar toggle logic
+        let menuBtn = document.querySelector('#menu-btn');
+        let navbar = document.querySelector('.navbar');
+        if(menuBtn){
+            menuBtn.onclick = () => {
+                menuBtn.classList.toggle('fa-times');
+                navbar.classList.toggle('active');
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // 1. CONFIGURATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyARLk_K7-utt5fuVtYZ4-aZQ4vgTRa-2oI",
+            authDomain: "autoprime-fba0d.firebaseapp.com",
+            projectId: "autoprime-fba0d",
+            storageBucket: "autoprime-fba0d.firebasestorage.app",
+            messagingSenderId: "688119539349",
+            appId: "1:688119539349:web:e851e6bddd17b350dcdd9c",
+            measurementId: "G-BQWGSL74L7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const USER_DOC_ID = "qQY1eNjEjZacQ6lR5btIaSUU97p1"; 
+
+        // 2. GLOBAL VARIABLES
+        let allCars = [];
+
+        // Make addToCompare globally accessible inside the module
+        window.triggerCompare = function(carId) {
+            addToCompare(carId);
+        };
+
+        // 3. FETCH DATA
+        async function fetchCars() {
+            const grid = document.getElementById('inventory-grid');
+            const loader = document.getElementById('loader');
+            
+            try {
+                // Ensure cars.json is in the same folder
+                const response = await fetch('cars.json'); 
+                if (!response.ok) throw new Error("Could not find cars.json");
+                
+                allCars = await response.json();
+                
+                if(loader) loader.style.display = 'none';
+                renderCars(allCars);
+                
+                // Update badge count based on local check for now
+                updateCartBadge();
+
+            } catch (error) {
+                console.error("Error loading cars:", error);
+                if(grid) grid.innerHTML = `<p style="font-size:1.5rem; color:red;">Error loading inventory. Please ensure 'cars.json' is in the folder.</p>`;
+            }
+        }
+
+        // 4. RENDER CARS (UPDATED FIX FOR BUG)
+        function renderCars(cars) {
+            const grid = document.getElementById('inventory-grid');
+            const countSpan = document.getElementById('vehicle-count');
+            
+            if(countSpan) countSpan.innerText = cars.length;
+            grid.innerHTML = '';
+
+            if (cars.length === 0) {
+                grid.innerHTML = '<p style="font-size:1.5rem; grid-column: 1/-1; text-align:center;">No cars match your filters.</p>';
+                return;
+            }
+
+            // FIX: Using map to strictly bind values, avoiding loop-reference issues
+            grid.innerHTML = cars.map(car => `
+                <div class="box" style="background: #fff; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,.1); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div class="image-box" style="margin-bottom: 1.5rem; overflow: hidden; border-radius: 10px;">
+                        <a href="details.html?id=${car.id}">
+                            <img src="${car.image}" alt="${car.name}" style="width: 100%; height: 200px; object-fit: cover; transition: .5s;">
+                        </a>
+                    </div>
+                    <div class="content">
+                        <a href="details.html?id=${car.id}" style="text-decoration:none;">
+                            <h3 style="font-size: 2rem; color: #333;">${car.name}</h3>
+                        </a>
+
+                        <div class="price" style="font-size: 1.8rem; color: #ff4d30; font-weight: bold; margin: 1rem 0;">₹${car.price.toLocaleString()}</div>
+                        <p style="font-size: 1.4rem; color: #666; line-height: 1.8; margin-bottom: 1rem;">
+                            <i class="fas fa-gas-pump" style="color: #ff4d30;"></i> ${car.fuel} &nbsp;|&nbsp; 
+                            <i class="fas fa-cogs" style="color: #ff4d30;"></i> ${car.transmission}
+                        </p>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button class="btn add-to-cart-btn" data-car-data='${JSON.stringify(car).replace(/'/g, "&apos;")}' style="flex: 1; cursor:pointer; padding: 1rem 0;">Add to Cart</button>
+                            <button onclick="window.triggerCompare('${car.id}')" class="btn compare-btn" style="flex: 1; background-color: #ff9800; cursor:pointer; padding: 1rem 0;">Compare</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Re-attach add to cart listeners after HTML is set
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const carData = JSON.parse(this.getAttribute('data-car-data').replace(/&apos;/g, "'"));
+                    addToFirebaseCart(carData, this);
+                });
+            });
+        }
+
+        // 5. COMPARE FEATURE LOGIC
+        function addToCompare(carId) {
+            // Force carId to string to prevent type mismatch issues
+            carId = String(carId);
+            let compareList = JSON.parse(localStorage.getItem("compareList")) || [];
+
+            // Check if car is already added
+            if (compareList.includes(carId)) {
+                alert("This car is already in your comparison list!");
+                return;
+            }
+
+            // Check if limit (3) is reached
+            if (compareList.length >= 3) {
+                if(confirm("You can only compare 3 vehicles. Go to Compare page to manage them?")) {
+                    window.location.href = "compare.html";
+                }
+                return;
+            }
+
+            // Add to list and save
+            compareList.push(carId);
+            localStorage.setItem("compareList", JSON.stringify(compareList));
+            
+            // Visual feedback
+            if (confirm("Vehicle added to compare! (" + compareList.length + "/3). Go to Compare Page now?")) {
+                window.location.href = "compare.html";
+            }
+        }
+
+        // 6. ADD TO CART (UPDATED TO ACCEPT BUTTON ELEMENT)
+        async function addToFirebaseCart(car, btnElement) {
+            // Visual Feedback
+            const originalText = btnElement.innerText;
+            btnElement.innerText = "Adding...";
+            btnElement.style.background = "#333";
+
+            // --- LOCAL STORAGE LOGIC ---
+            try {
+                let myCart = JSON.parse(localStorage.getItem('myBookingList')) || [];
+                myCart.push(car);
+                localStorage.setItem('myBookingList', JSON.stringify(myCart));
+                updateCartBadge();
+            } catch (err) {
+                console.error("Local Storage Error:", err);
+            }
+
+            // --- FIREBASE LOGIC ---
+            try {
+                const userRef = doc(db, "users", USER_DOC_ID);
+                await updateDoc(userRef, {
+                    cart: arrayUnion(car)
+                });
+                alert(`${car.name} added to your Booking List!`);
+            } catch (error) {
+                console.error("Firebase Error (Data saved to Local Storage though):", error);
+                alert(`${car.name} added to your Booking List locally!`);
+            } finally {
+                btnElement.innerText = "Added ✓";
+                setTimeout(() => {
+                    btnElement.innerText = originalText;
+                    btnElement.style.background = ""; // Reset color
+                }, 2000);
+            }
+        }
+
+        // 7. FILTER LOGIC
+        function filterCars() {
+            const searchValue = document.getElementById('search-input').value.toLowerCase();
+            const priceValue = document.getElementById('price-range').value;
+            
+            const checkedBodies = Array.from(document.querySelectorAll('.filter-check[value="SUV"], .filter-check[value="Sedan"], .filter-check[value="Hatchback"], .filter-check[value="Coupe"]'))
+                .filter(cb => cb.checked).map(cb => cb.value);
+            
+            const checkedFuels = Array.from(document.querySelectorAll('.filter-check[value="Petrol"], .filter-check[value="Diesel"], .filter-check[value="Electric"], .filter-check[value="Hybrid"]'))
+                .filter(cb => cb.checked).map(cb => cb.value);
+
+            const priceText = priceValue >= 10000000 ? "1Cr+" : `₹${(priceValue/100000).toFixed(1)}L`;
+            document.getElementById('price-value').innerText = "< " + priceText;
+
+            const filtered = allCars.filter(car => {
+                const matchesSearch = car.name.toLowerCase().includes(searchValue);
+                const matchesPrice = car.price <= priceValue;
+                const matchesBody = checkedBodies.length === 0 || checkedBodies.includes(car.category); 
+                const matchesFuel = checkedFuels.length === 0 || checkedFuels.includes(car.fuel);
+
+                return matchesSearch && matchesPrice && matchesBody && matchesFuel;
+            });
+
+            const sortType = document.getElementById('sort-price').value;
+            if(sortType === 'low-high') filtered.sort((a,b) => a.price - b.price);
+            if(sortType === 'high-low') filtered.sort((a,b) => b.price - a.price);
+
+            renderCars(filtered);
+        }
+
+        // 8. UPDATE CART BADGE
+        function updateCartBadge() {
+            const myCart = JSON.parse(localStorage.getItem('myBookingList')) || [];
+            const count = myCart.length;
+            
+            const badge = document.getElementById('cart-count');
+            if(badge) {
+                badge.innerText = count;
+                badge.style.display = count > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        // 9. EVENT LISTENERS
+        document.getElementById('search-input').addEventListener('input', filterCars);
+        document.getElementById('price-range').addEventListener('input', filterCars);
+        document.getElementById('sort-price').addEventListener('change', filterCars);
+        
+        document.querySelectorAll('.filter-check').forEach(box => {
+            box.addEventListener('change', filterCars);
+        });
+
+        document.getElementById('apply-filters').addEventListener('click', () => {
+             filterCars();
+             if(window.innerWidth < 991) toggleSidebar();
+        });
+        
+        document.getElementById('reset-filters').addEventListener('click', () => {
+            document.getElementById('search-input').value = '';
+            document.getElementById('price-range').value = 10000000;
+            document.querySelectorAll('.filter-check').forEach(cb => cb.checked = false);
+            filterCars();
+        });
+
+        // Initialize
+        fetchCars();
+
+    </script>
+</body>
+</html>

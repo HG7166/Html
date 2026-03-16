@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* Page Specific Styles to overlay on Master CSS */
+        .about-hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1562141961-b5d1855d7f30?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .about-text p {
+            font-size: 1.6rem;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .stat-label {
+            font-size: 1.6rem;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div id="menu-btn" class="fas fa-bars"></div>
+        <a href="index.html" class="logo">Auto<span>Prime</span></a>
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="about.html" class="active">About</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="icons">
+            <a href="cart.html"><div class="fas fa-shopping-cart"><span class="badge">0</span></div></a>
+        </div>
+    </header>
+
+    <section class="about-hero">
+        <div>
+            <h1 class="heading" style="color: white; margin-bottom: 1rem;">Driving the <span>Future</span></h1>
+            <p style="color: #eee; font-size: 2rem;">Redefining the luxury car buying experience since 2026.</p>
+        </div>
+    </section>
+
+    <section>
+        <div style="display: flex; flex-wrap: wrap; gap: 4rem; align-items: center;">
+            <div style="flex: 1 1 40rem;">
+                <img src="https://images.unsplash.com/photo-1485291571150-772bcfc10da5?auto=format&fit=crop&q=80" alt="Showroom" style="width: 100%; border-radius: 1rem; box-shadow: var(--shadow);">
+            </div>
+            
+            <div class="about-text" style="flex: 1 1 40rem;">
+                <h2 class="heading" style="text-align: left;">Our <span>Story</span></h2>
+                <p>
+                    At AutoPrime, we believe a car is more than just a mode of transportation—it's a statement of who you are. Founded with a vision to bridge the gap between premium performance and accessibility, we have grown into the region's most trusted dealership.
+                </p>
+                <p>
+                    Our curated inventory passes through rigorous 150-point inspections to ensure that when you drive off our lot, you are driving a machine that feels brand new. We don't just sell cars; we sell confidence.
+                </p>
+                
+                <div style="display: flex; gap: 2rem; margin-top: 2rem;">
+                    <div>
+                        <div class="stat-number">15+</div>
+                        <div class="stat-label">Years Exp.</div>
+                    </div>
+                    <div>
+                        <div class="stat-number">5k+</div>
+                        <div class="stat-label">Happy Clients</div>
+                    </div>
+                    <div>
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Verified</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="background: var(--bg-light);">
+        <h1 class="heading">Why Choose <span>AutoPrime</span>?</h1>
+        
+        <div class="grid-container">
+            <div class="box" style="padding: 3rem; text-align: center;">
+                <i class="fas fa-tags" style="font-size: 4rem; color: var(--primary); margin-bottom: 2rem;"></i>
+                <h3 style="font-size: 2rem; margin-bottom: 1rem; color: var(--secondary);">Best Price Guarantee</h3>
+                <p style="font-size: 1.5rem; color: #666;">We monitor market trends daily to ensure you get the most competitive pricing without hidden fees.</p>
+            </div>
+
+            <div class="box" style="padding: 3rem; text-align: center;">
+                <i class="fas fa-tools" style="font-size: 4rem; color: var(--primary); margin-bottom: 2rem;"></i>
+                <h3 style="font-size: 2rem; margin-bottom: 1rem; color: var(--secondary);">Expert Service</h3>
+                <p style="font-size: 1.5rem; color: #666;">Our certified mechanics perform rigorous checks on every vehicle before it hits the showroom.</p>
+            </div>
+
+            <div class="box" style="padding: 3rem; text-align: center;">
+                <i class="fas fa-hand-holding-usd" style="font-size: 4rem; color: var(--primary); margin-bottom: 2rem;"></i>
+                <h3 style="font-size: 2rem; margin-bottom: 1rem; color: var(--secondary);">Easy Financing</h3>
+                <p style="font-size: 1.5rem; color: #666;">Quick approvals and flexible EMI options tailored to your specific financial needs.</p>
+            </div>
+        </div>
+    </section>
+
+    <section style="text-align: center;">
+        <h1 class="heading">Ready to <span>Drive?</span></h1>
+        <p style="font-size: 1.8rem; color: #666; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Visit our showroom today or browse our inventory online. Your dream car is waiting.
+        </p>
+        <a href="inventory.html" class="btn">Browse Inventory</a>
+        <a href="contact.html" class="btn" style="background: var(--secondary); margin-left: 1rem;">Contact Us</a>
+    </section>
+
+    <section class="footer">
+        <div class="credit"> Created by <span>AutoPrime Team</span> | All Rights Reserved </div>
+    </section>
+
+    <script type="module" src="js/main.js"></script>
+
+</body>
+</html>

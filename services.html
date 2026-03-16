@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services | AutoPrime</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="services.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">Auto<span>Prime</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="vehicles.html">Vehicles</a></li>
+            <li><a href="services.html" class="active">Services</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+            <div class="icon-wrap" onclick="location.href='cart.html'">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-badge" class="badge">0</span>
+            </div>
+            <div class="menu-btn"><i class="fas fa-bars"></i></div>
+        </div>
+    </nav>
+
+    <header class="services-hero">
+        <div class="hero-content">
+            <h1>Premium Car Care Services</h1>
+            <p>Expert mechanics, transparent pricing, and state-of-the-art diagnostics.</p>
+        </div>
+    </header>
+
+    <section class="service-section">
+        <div class="section-header">
+            <h2>Our Service Menu</h2>
+            <div class="line"></div>
+        </div>
+
+        <div class="service-grid">
+            <div class="service-card">
+                <div style="flex-grow:1">
+                    <i class="fas fa-oil-can service-icon"></i>
+                    <h3>Oil & Fluid Change</h3>
+                    <p>Full synthetic oil change including filter replacement and fluid top-up.</p>
+                </div>
+                <button class="btn-service" onclick="window.openBooking('Oil Change')">Book Now</button>
+            </div>
+            <div class="service-card">
+                <div style="flex-grow:1">
+                    <i class="fas fa-microchip service-icon"></i>
+                    <h3>Engine Diagnostics</h3>
+                    <p>Computerized check engine light diagnosis and performance tuning.</p>
+                </div>
+                <button class="btn-service" onclick="window.openBooking('Engine Diagnostic')">Book Now</button>
+            </div>
+            <div class="service-card">
+                <div style="flex-grow:1">
+                    <i class="fas fa-car-battery service-icon"></i>
+                    <h3>Battery Service</h3>
+                    <p>Battery testing, terminal cleaning, and replacement if necessary.</p>
+                </div>
+                <button class="btn-service" onclick="window.openBooking('Battery Service')">Book Now</button>
+            </div>
+            <div class="service-card">
+                <div style="flex-grow:1">
+                    <i class="fas fa-dharmachakra service-icon"></i>
+                    <h3>Brakes & Wheels</h3>
+                    <p>Brake pad replacement, rotor resurfacing, and tire rotation/alignment.</p>
+                </div>
+                <button class="btn-service" onclick="window.openBooking('Brake Service')">Book Now</button>
+            </div>
+            <div class="service-card">
+                <div style="flex-grow:1">
+                    <i class="fas fa-snowflake service-icon"></i>
+                    <h3>AC Repair</h3>
+                    <p>AC recharge, leak detection, and compressor repair for cool driving.</p>
+                </div>
+                <button class="btn-service" onclick="window.openBooking('AC Repair')">Book Now</button>
+            </div>
+            <div class="service-card">
+                <div style="flex-grow:1">
+                    <i class="fas fa-spray-can service-icon"></i>
+                    <h3>Full Detailing</h3>
+                    <p>Interior vacuuming, exterior wax, and polish for a showroom look.</p>
+                </div>
+                <button class="btn-service" onclick="window.openBooking('Car Detailing')">Book Now</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing-section">
+        <div class="section-header">
+            <h2>Maintenance Packages</h2>
+            <div class="line"></div>
+        </div>
+        
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <h3>Basic Tune-Up</h3>
+                <div class="price-tag">₹1,499<span>/visit</span></div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> Oil & Filter Change</li>
+                    <li><i class="fas fa-check"></i> 10-Point Inspection</li>
+                    <li><i class="fas fa-check"></i> Fluid Top-up</li>
+                    <li><i class="fas fa-times" style="color:#ccc;"></i> Tire Rotation</li>
+                    <li><i class="fas fa-times" style="color:#ccc;"></i> AC Check</li>
+                </ul>
+                <button class="btn-service" style="background:transparent; color:var(--primary); border: 2px solid var(--primary); box-shadow:none;" onmouseover="this.style.background='var(--primary)'; this.style.color='white'" onmouseout="this.style.background='transparent'; this.style.color='var(--primary)'" onclick="window.openBooking('Basic Tune-Up')">Choose Plan</button>
+            </div>
+
+            <div class="pricing-card recommended">
+                <h3>Standard Care</h3>
+                <div class="price-tag">₹2,999<span>/visit</span></div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> <strong>Full Synthetic Oil</strong></li>
+                    <li><i class="fas fa-check"></i> 25-Point Inspection</li>
+                    <li><i class="fas fa-check"></i> Tire Rotation & Balance</li>
+                    <li><i class="fas fa-check"></i> Brake Inspection</li>
+                    <li><i class="fas fa-check"></i> Battery Health Check</li>
+                </ul>
+                <button class="btn-service" onclick="window.openBooking('Standard Care')">Choose Plan</button>
+            </div>
+
+            <div class="pricing-card">
+                <h3>Premium Overhaul</h3>
+                <div class="price-tag">₹5,999<span>/visit</span></div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> Everything in Standard</li>
+                    <li><i class="fas fa-check"></i> AC Gas Recharge</li>
+                    <li><i class="fas fa-check"></i> Interior Detailing</li>
+                    <li><i class="fas fa-check"></i> Engine Bay Cleaning</li>
+                    <li><i class="fas fa-check"></i> Computer Diagnostics</li>
+                </ul>
+                <button class="btn-service" style="background:transparent; color:var(--primary); border: 2px solid var(--primary); box-shadow:none;" onmouseover="this.style.background='var(--primary)'; this.style.color='white'" onmouseout="this.style.background='transparent'; this.style.color='var(--primary)'" onclick="window.openBooking('Premium Overhaul')">Choose Plan</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+            <div class="line"></div>
+        </div>
+        <div class="accordion">
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    How often should I change my oil? <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="accordion-body">
+                    <p>For most modern cars using synthetic oil, we recommend changing it every 7,500 to 10,000 kilometers. However, if you drive in heavy traffic frequently, 5,000 km is safer.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    Do I need an appointment? <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="accordion-body">
+                    <p>Walk-ins are welcome, but appointments are preferred to minimize your wait time. You can book directly using the buttons on this page!</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    Do you offer a warranty on repairs? <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="accordion-body">
+                    <p>Yes! We offer a 6-month or 10,000 km warranty on all parts and labor for mechanical repairs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="background: #222; padding: 40px; color: white; text-align: center; margin-top: 40px;">
+        <p>&copy; 2024 AutoPrime. All Rights Reserved.</p>
+    </footer>
+
+    <div id="booking-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="window.closeBooking()">&times;</span>
+            <h2 style="text-align:center; color: var(--primary); margin-bottom: 25px;">Book Appointment</h2>
+            
+            <form id="booking-form">
+                <div class="form-group">
+                    <label>Selected Service</label>
+                    <input type="text" id="service-input" readonly style="background: #f8f8f8; color: #777;">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name-input" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone-input" required placeholder="98765 43210">
+                </div>
+                <div class="form-group">
+                    <label>Preferred Date</label>
+                    <input type="date" id="date-input" required>
+                </div>
+                <button type="submit" class="btn-submit">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="firebase-services.js"></script>
+</body>
+</html>

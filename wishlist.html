@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist | AutoPrime 2026</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        .remove-wish-btn {
+            width: 100%;
+            background: #f8d7da;
+            color: #721c24;
+            border: none;
+            padding: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .remove-wish-btn:hover { background: #f5c6cb; }
+    </style>
+</head>
+<body>
+
+    <div id="global-header"></div>
+
+    <div class="container">
+        <div class="section-title">My Wishlist</div>
+        <div id="wishlist-container" class="wishlist-grid"></div>
+        <div id="empty-msg" style="text-align:center; display:none; padding:50px;">
+            <h3>Your wishlist is empty.</h3>
+            <a href="inventory.html" class="btn secondary-btn">Browse Cars</a>
+        </div>
+    </div>
+
+    <div id="global-footer"></div>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import { updateWishlistCount } from './js/main.js';
+
+        document.addEventListener('DOMContentLoaded', loadWishlist);
+
+        function loadWishlist() {
+            const container = document.getElementById('wishlist-container');
+            const emptyMsg = document.getElementById('empty-msg');
+            let list = JSON.parse(localStorage.getItem('wishlist')) || [];
+
+            if (list.length === 0) {
+                container.style.display = 'none';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            container.innerHTML = list.map((car, index) => `
+                <div class="car-card">
+                    <div class="car-img-box">
+                        <img src="${car.image}" alt="${car.name}" onerror="this.src='images/placeholder.jpg'">
+                    </div>
+                    <div class="car-details">
+                        <div class="car-title">${car.name}</div>
+                        <div class="car-price">₹${Number(car.price).toLocaleString('en-IN')}</div>
+                        <a href="details.html?id=${car.id}" class="btn secondary-btn" style="width:100%">View Details</a>
+                        <button class="remove-wish-btn" onclick="removeFromWishlist(${index})">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.removeFromWishlist = (index) => {
+            let list = JSON.parse(localStorage.getItem('wishlist')) || [];
+            list.splice(index, 1);
+            localStorage.setItem('wishlist', JSON.stringify(list));
+            loadWishlist();
+            updateWishlistCount();
+        };
+    </script>
+</body>
+</html>

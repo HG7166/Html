@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* --- CONTACT PAGE SPECIFIC STYLES --- */
+
+        /* 1. Hero Header (Matches Cart Page) */
+        .page-header-small {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1562519819-016930d72863?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 30vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: var(--nav-height);
+        }
+        .page-header-small h1 {
+            color: white;
+            font-size: 4rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* 2. Contact Container */
+        .contact-section {
+            padding: 5rem 9%;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr; /* Info takes less space than form */
+            gap: 4rem;
+            margin-bottom: 5rem;
+        }
+
+        /* 3. Info Box */
+        .contact-info-box {
+            background: white;
+            padding: 3rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+        }
+        .contact-info-box h3 { font-size: 2.5rem; margin-bottom: 1rem; color: var(--text-main); }
+        .contact-info-box p { font-size: 1.4rem; color: #666; margin-bottom: 3rem; line-height: 1.6; }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .info-item i {
+            font-size: 2rem;
+            color: var(--primary);
+            background: #ffeae6; /* Light Orange bg for icon */
+            padding: 1rem;
+            border-radius: 50%;
+            width: 50px; height: 50px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .info-item strong { font-size: 1.6rem; color: var(--text-main); display: block; margin-bottom: 0.5rem; }
+        .info-item span { font-size: 1.4rem; color: #666; }
+
+        /* Social Icons in Info Box */
+        .share { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #eee; }
+        .share a {
+            height: 4rem; width: 4rem;
+            line-height: 4rem; font-size: 1.8rem;
+            background: #eee; color: var(--text-main);
+            margin-right: 0.5rem; text-align: center;
+            border-radius: 5px; transition: 0.3s;
+        }
+        .share a:hover { background: var(--primary); color: white; }
+
+        /* 4. Form Box */
+        .contact-form {
+            background: white;
+            padding: 4rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .contact-form h3 { font-size: 2.5rem; margin-bottom: 2rem; color: var(--text-main); }
+
+        .input-box { margin-bottom: 2rem; }
+        .input-box span { font-size: 1.4rem; color: var(--text-main); display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        
+        .contact-form input, 
+        .contact-form textarea {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.6rem;
+            color: var(--text-main);
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 0.5rem;
+            transition: 0.3s;
+        }
+        .contact-form input:focus, 
+        .contact-form textarea:focus {
+            background: white;
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* 5. Map */
+        .map-container {
+            width: 100%;
+            height: 450px;
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid #ddd;
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .page-header-small h1 { font-size: 3rem; }
+            .contact-form { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div id="menu-btn" class="fas fa-bars"></div>
+        <a href="index.html" class="logo">Auto<span>Prime</span> <i class="fas fa-car-side"></i></a>
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="icons">
+            <a href="cart.html"><div class="fas fa-shopping-cart" style="color:var(--primary);"><span id="cart-count" class="badge">0</span></div></a>
+        </div>
+    </header>
+
+    <div class="page-header-small">
+        <h1>Get In Touch</h1>
+    </div>
+
+    <section class="contact-section">
+        
+        <div class="contact-grid">
+            
+            <div class="contact-info-box">
+                <h3>Contact Information</h3>
+                <p>Have questions about a vehicle or financing? Visit our showroom or send us a message.</p>
+                
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <strong>Our Showroom</strong>
+                        <span>AutoPrime Tower, Sector 62,<br> Noida, Uttar Pradesh 201309</span>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <strong>Call Us</strong>
+                        <span>+91 98765 43210</span>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <strong>Email Us</strong>
+                        <span>sales@autoprime2026.com</span>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>Opening Hours</strong>
+                        <span>Mon - Sat: 10:00 AM - 8:00 PM<br>Sun: 11:00 AM - 5:00 PM</span>
+                    </div>
+                </div>
+
+                <div class="share">
+                    <a href="#" class="fab fa-facebook-f"></a>
+                    <a href="#" class="fab fa-twitter"></a>
+                    <a href="#" class="fab fa-instagram"></a>
+                    <a href="#" class="fab fa-linkedin"></a>
+                </div>
+            </div>
+
+            <div class="contact-form">
+                <h3>Send a Message</h3>
+                <form onsubmit="handleContact(event)">
+                    <div class="input-box">
+                        <span>Name</span>
+                        <input type="text" placeholder="John Doe" required>
+                    </div>
+                    
+                    <div class="input-box">
+                        <span>Email</span>
+                        <input type="email" placeholder="example@email.com" required>
+                    </div>
+
+                    <div class="input-box">
+                        <span>Phone Number</span>
+                        <input type="tel" placeholder="+91 00000 00000" required>
+                    </div>
+                    
+                    <div class="input-box">
+                        <span>Message</span>
+                        <textarea rows="5" placeholder="I am interested in the Mahindra XUV700..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">Send Message <i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3502.562061986566!2d77.36077337617933!3d28.61291247567543!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390ce55e4ea7d345%3A0x4642d9bb4b6ec726!2sSector%2062%2C%20Noida%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1706498000000!5m2!1sen!2sin" 
+                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+
+    </section>
+
+    <section class="footer" id="global-footer">
+        <div class="footer-container">
+            <div class="footer-box">
+                <h3>Auto<span>Prime</span></h3>
+                <p>Premium vehicles for premium people. Trusted by thousands of happy customers.</p>
+                <div class="share">
+                    <a href="#" class="fab fa-facebook-f"></a>
+                    <a href="#" class="fab fa-twitter"></a>
+                    <a href="#" class="fab fa-instagram"></a>
+                </div>
+            </div>
+        </div>
+        <div class="credit"> Created by <span>AutoPrime Team</span> | All Rights Reserved </div>
+    </section>
+
+    <script>
+        // 1. Mobile Menu Toggle
+        let menuBtn = document.querySelector('#menu-btn');
+        let navbar = document.querySelector('.navbar');
+        if(menuBtn){
+            menuBtn.onclick = () => {
+                menuBtn.classList.toggle('fa-times');
+                navbar.classList.toggle('active');
+            }
+        }
+
+        // 2. Update Cart Count (So the number doesn't disappear on this page)
+        function updateCartBadge() {
+            const myCart = JSON.parse(localStorage.getItem('myBookingList')) || [];
+            const badge = document.getElementById('cart-count');
+            if(badge) badge.innerText = myCart.length;
+        }
+
+        // 3. Handle Form Submit
+        function handleContact(e) {
+            e.preventDefault();
+            // In a real app, this would send data to a server
+            alert('Thank you for contacting AutoPrime! We have received your message and will call you within 24 hours.');
+            e.target.reset(); // Clear form
+        }
+
+        // Run on load
+        window.onload = updateCartBadge;
+    </script>
+</body>
+</html>

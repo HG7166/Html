@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "name": "Tata Nexon EV Max",
+    "price": 1950000,
+    "image": "images/nexon-evmax.jpg",
+    "type": "Electric SUV",
+    "engine": "143 PS Electric Motor",
+    "speed": "140 km/h",
+    "transmission": "Automatic"
+  },
+  {
+    "id": 2,
+    "name": "Mahindra Thar 4x4",
+    "price": 1650000,
+    "image": "images/thar4.avif",
+    "type": "Off-Road SUV",
+    "engine": "2.2L mHawk Diesel",
+    "speed": "155 km/h",
+    "transmission": "6-Speed Manual"
+  },
+  {
+    "id": 3,
+    "name": "Hyundai Creta N-Line",
+    "price": 2000000,
+    "image": "images/creta.avif",
+    "type": "Compact SUV",
+    "engine": "1.5L Turbo Petrol",
+    "speed": "190 km/h",
+    "transmission": "7-Speed DCT"
+  },
+  {
+    "id": 4,
+    "name": "Tata Safari Dark Edition",
+    "price": 2500000,
+    "image": "images/safaridark.avif",
+    "type": "Premium SUV",
+    "engine": "2.0L Kryotec Diesel",
+    "speed": "175 km/h",
+    "transmission": "6-Speed Auto"
+  },
+  {
+    "id": 5,
+    "name": "Mahindra XUV700",
+    "price": 2650000,
+    "image": "images/xuv700.avif",
+    "type": "Luxury SUV",
+    "engine": "2.0L mStallion Turbo",
+    "speed": "200 km/h",
+    "transmission": "Automatic"
+  },
+  {
+    "id": 6,
+    "name": "Toyota Fortuner Legender",
+    "price": 4800000,
+    "image": "images/fortuner.avif",
+    "type": "Full-Size SUV",
+    "engine": "2.8L Diesel",
+    "speed": "190 km/h",
+    "transmission": "6-Speed Auto"
+  }
+]

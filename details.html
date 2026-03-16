@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Details | AutoPrime 2026</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;600&display=swap');
+
+        :root {
+            --primary: #ff4d30;
+            --dark: #0f0f0f;
+            --light-bg: #f9f9f9;
+            --border: #e0e0e0;
+            --text-main: #333;
+            --text-light: #777;
+            --success: #2ecc71;
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            outline: none; border: none;
+            text-decoration: none;
+        }
+
+        html { font-size: 62.5%; overflow-x: hidden; scroll-behavior: smooth; }
+        body { background: #fff; }
+
+        /* --- HEADER STYLES --- */
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            background: #fff;
+            padding: 2rem 9%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.1);
+        }
+        .header .logo { font-size: 2.5rem; font-weight: bolder; color: var(--text-main); }
+        .header .logo span { color: var(--primary); }
+        .header .navbar a { font-size: 1.7rem; color: var(--text-main); margin: 0 1.5rem; }
+        .header .navbar a:hover { color: var(--primary); }
+        .header .icons a { font-size: 2.5rem; color: var(--text-main); margin-left: 2rem; }
+        .header .icons a:hover { color: var(--primary); }
+        #menu-btn { font-size: 2.5rem; color: var(--text-main); display: none; cursor: pointer; }
+
+        /* --- PAGE HEADER --- */
+        .page-header {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            padding-top: 12rem;
+            padding-bottom: 6rem;
+            text-align: center;
+            color: #fff;
+        }
+        .page-header h1 { font-size: 4rem; text-transform: uppercase; }
+        .page-header .breadcrumb { font-size: 1.5rem; margin-top: 1rem; }
+        .page-header .breadcrumb a { color: var(--primary); }
+
+        /* --- MAIN LAYOUT CONTAINER --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* --- SECTION 1: TOP GRID (IMAGES & INFO) --- */
+        .details-hero {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 5rem;
+            margin-bottom: 4rem;
+            align-items: start;
+        }
+
+        /* Left Column: Images */
+        .image-gallery {
+            position: sticky;
+            top: 10rem;
+            z-index: 10;
+        }
+        .main-image-box {
+            width: 100%;
+            aspect-ratio: 16/10;
+            border-radius: 1rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            background: #eee;
+            position: relative;
+        }
+        .main-image-box img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.5s;
+        }
+        .main-image-box:hover img { transform: scale(1.05); }
+
+        .thumb-row { display: flex; gap: 1rem; justify-content: center; }
+        .thumb {
+            width: 8rem; height: 6rem;
+            object-fit: cover;
+            border-radius: .5rem;
+            cursor: pointer;
+            opacity: 0.6;
+            border: 2px solid transparent;
+        }
+        .thumb.active, .thumb:hover { opacity: 1; border-color: var(--primary); }
+
+        /* Right Column: Key Info */
+        .car-summary h1 { font-size: 3.5rem; color: var(--text-main); margin-bottom: 1rem; line-height: 1.2; }
+        .price-tag { 
+            font-size: 3rem; color: var(--primary); font-weight: 700; display: block; margin-bottom: 1rem; 
+        }
+        .ex-showroom { font-size: 1.2rem; color: var(--text-light); display: block; margin-bottom: 2rem; }
+
+        /* NEW: Color Selector */
+        .color-selector { margin-bottom: 2.5rem; }
+        .color-selector span { font-size: 1.4rem; color: var(--text-main); font-weight: 600; display: block; margin-bottom: 0.5rem; }
+        .colors-row { display: flex; gap: 1rem; }
+        .color-dot { width: 2.5rem; height: 2.5rem; border-radius: 50%; cursor: pointer; border: 2px solid #ddd; transition: 0.3s; }
+        .color-dot:hover, .color-dot.active { border-color: var(--text-main); transform: scale(1.1); }
+
+        .quick-badges {
+            display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 3rem;
+        }
+        .badge {
+            background: var(--light-bg); padding: .8rem 1.5rem; border-radius: 2rem;
+            font-size: 1.4rem; color: var(--text-light); border: 1px solid var(--border);
+            display: flex; align-items: center; gap: .8rem;
+        }
+        .badge i { color: var(--primary); }
+
+        .specs-box {
+            background: #fff; border: 1px solid var(--border);
+            border-radius: 1rem; padding: 2rem;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .spec-item i { font-size: 2rem; color: var(--primary); margin-bottom: .5rem; }
+        .spec-item span { display: block; font-size: 1.2rem; color: var(--text-light); }
+        .spec-item strong { display: block; font-size: 1.6rem; color: var(--text-main); }
+
+        .action-area { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+        .btn {
+            flex: 1; padding: 1.5rem; border-radius: .5rem; cursor: pointer;
+            font-size: 1.6rem; font-weight: 600; text-align: center; transition: .3s; white-space: nowrap;
+        }
+        .btn-primary { background: var(--primary); color: #fff; border: 1px solid var(--primary); }
+        .btn-primary:hover { background: #e0442a; }
+        .btn-secondary { background: var(--dark); color: #fff; border: 1px solid var(--dark); }
+        .btn-secondary:hover { opacity: 0.9; }
+        .btn-outline { border: 2px solid var(--border); background: transparent; color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--text-main); }
+
+        /* --- SECTION 2: TABS --- */
+        .details-tabs {
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            padding-top: 4rem;
+        }
+        
+        .tab-headers {
+            display: flex; gap: 3rem; border-bottom: 2px solid var(--border); margin-bottom: 3rem;
+        }
+        .tab-btn {
+            background: none; font-size: 1.8rem; font-weight: 600; color: var(--text-light);
+            padding-bottom: 1rem; cursor: pointer; position: relative; top: 2px;
+        }
+        .tab-btn.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+
+        /* Feature List Style */
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(25rem, 1fr)); gap: 2rem;
+        }
+        .feature-item { font-size: 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 1rem; }
+        .feature-item i { color: var(--success); }
+
+        /* NEW: Technical Specs Table */
+        .specs-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+        .specs-table tr:nth-child(even) { background-color: var(--light-bg); }
+        .specs-table td { padding: 1.5rem; font-size: 1.5rem; color: var(--text-main); border: 1px solid var(--border); }
+        .specs-table td:first-child { font-weight: 600; width: 40%; color: var(--text-light); }
+
+        /* EMI Calculator Style */
+        .emi-container {
+            background: var(--light-bg); padding: 3rem; border-radius: 1rem; border: 1px solid var(--border);
+        }
+        .slider-group { margin-bottom: 2rem; }
+        .slider-group label { display: flex; justify-content: space-between; font-size: 1.6rem; margin-bottom: 1rem; font-weight: 600; }
+        .slider-group input { width: 100%; height: .8rem; background: #ddd; accent-color: var(--primary); }
+        .emi-result-box { text-align: center; border-top: 1px solid #ccc; padding-top: 2rem; margin-top: 2rem; }
+        .emi-result-box h3 { font-size: 1.8rem; color: var(--text-light); }
+        .emi-result-box .amount { font-size: 3rem; color: var(--primary); font-weight: 800; }
+
+        .desc-text { font-size: 1.6rem; color: var(--text-light); line-height: 1.8; margin-bottom: 1.5rem; }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: #fff; z-index: 2000;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 2rem; color: var(--primary);
+        }
+
+        /* NEW: Test Drive Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 3000;
+            display: none; justify-content: center; align-items: center;
+            padding: 2rem;
+        }
+        .modal-box {
+            background: #fff; width: 100%; max-width: 500px;
+            padding: 3rem; border-radius: 1rem; position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        .close-modal { position: absolute; top: 1.5rem; right: 2rem; font-size: 2.5rem; cursor: pointer; color: #777; }
+        .modal-box h2 { font-size: 2.5rem; margin-bottom: 2rem; color: var(--text-main); }
+        .input-group { margin-bottom: 1.5rem; }
+        .input-group input, .input-group select { 
+            width: 100%; padding: 1.2rem; font-size: 1.6rem; 
+            border: 1px solid var(--border); border-radius: .5rem; 
+        }
+        .modal-btn { width: 100%; padding: 1.5rem; font-size: 1.6rem; background: var(--primary); color: #fff; border-radius: .5rem; cursor: pointer; font-weight: 600; }
+
+        /* NEW: Toast Notification */
+        .toast {
+            position: fixed; top: 8rem; right: 2rem; background: var(--dark); color: #fff;
+            padding: 1.5rem 2.5rem; border-radius: .5rem; font-size: 1.6rem;
+            transform: translateX(200%); transition: 0.4s ease; z-index: 4000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .toast.show { transform: translateX(0); }
+
+        /* --- MEDIA QUERIES --- */
+        @media (max-width: 991px) {
+            html { font-size: 55%; }
+            .header { padding: 2rem; }
+            #menu-btn { display: block; }
+            .header .navbar {
+                position: absolute; top: 100%; left: 0; right: 0;
+                background: #fff; border-top: 1px solid var(--border);
+                clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+                transition: .2s linear;
+            }
+            .header .navbar.active { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+            .header .navbar a { display: block; margin: 2rem; font-size: 2rem; }
+            
+            .details-hero { grid-template-columns: 1fr; gap: 3rem; }
+            .image-gallery { position: relative; top: 0; }
+        }
+
+        @media (max-width: 450px) {
+            html { font-size: 50%; }
+            .action-area { flex-direction: column; }
+            .tab-headers { gap: 1.5rem; overflow-x: auto; white-space: nowrap; }
+            .modal-box { padding: 2rem; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div id="menu-btn" class="fas fa-bars"></div>
+        <a href="index.html" class="logo">Auto<span>Prime</span></a>
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="icons">
+            <a href="cart.html"><div class="fas fa-shopping-cart"> <span id="cart-count" style="font-size:1.2rem; background:var(--primary); color:white; border-radius:50%; padding: 0.2rem 0.6rem; vertical-align: top; display:none;">0</span></div></a>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <h1>Vehicle Details</h1>
+        <div class="breadcrumb"> <a href="inventory.html">Inventory</a> / <span id="bread-name">Loading...</span> </div>
+    </section>
+
+    <div id="toast" class="toast"><i class="fas fa-check-circle"></i> Item added successfully!</div>
+
+    <div id="loader" class="loading-overlay">
+        <div><i class="fas fa-spinner fa-spin"></i> Loading Details...</div>
+    </div>
+
+    <div class="container" id="content-area" style="display:none;">
+        
+        <div class="details-hero">
+            <div class="image-gallery">
+                <div class="main-image-box">
+                    <img id="main-img" src="" alt="Car Image" onerror="this.src='https://placehold.co/600x400?text=AutoPrime'">
+                </div>
+                <div class="thumb-row">
+                    <img src="" id="thumb-1" class="thumb active" onclick="switchImage(this)">
+                    <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80" class="thumb" onclick="switchImage(this)">
+                    <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&q=80" class="thumb" onclick="switchImage(this)">
+                </div>
+            </div>
+
+            <div class="car-summary">
+                <h1 id="car-title">Loading Car Name...</h1>
+                <span class="price-tag" id="car-price">₹0</span>
+                <small class="ex-showroom">*Ex-Showroom Price</small>
+
+                <div class="color-selector">
+                    <span>Select Color</span>
+                    <div class="colors-row">
+                        <div class="color-dot active" style="background:#333;" onclick="selectColor(this, '#333')"></div>
+                        <div class="color-dot" style="background:#fff;" onclick="selectColor(this, '#fff')"></div>
+                        <div class="color-dot" style="background:#ff4d30;" onclick="selectColor(this, '#ff4d30')"></div>
+                        <div class="color-dot" style="background:#1e3799;" onclick="selectColor(this, '#1e3799')"></div>
+                    </div>
+                </div>
+
+                <div class="quick-badges">
+                    <div class="badge"><i class="fas fa-car"></i> <span id="b-type">--</span></div>
+                    <div class="badge"><i class="fas fa-cogs"></i> <span id="b-trans">--</span></div>
+                    <div class="badge"><i class="fas fa-tachometer-alt"></i> <span id="b-speed">--</span></div>
+                </div>
+
+                <div class="specs-box">
+                    <div class="spec-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Top Speed</span>
+                        <strong id="s-speed">--</strong>
+                    </div>
+                    <div class="spec-item">
+                        <i class="fas fa-horse-head"></i>
+                        <span>Engine</span>
+                        <strong id="s-engine">--</strong>
+                    </div>
+                    <div class="spec-item">
+                        <i class="fas fa-chair"></i>
+                        <span>Seating</span>
+                        <strong id="s-seats">--</strong>
+                    </div>
+                    <div class="spec-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Safety</span>
+                        <strong>5 Star NCAP</strong>
+                    </div>
+                </div>
+
+                <div class="action-area">
+                    <button class="btn btn-primary" id="add-btn" onclick="addToCart()">
+                        <i class="fas fa-shopping-bag"></i> Add to Booking List
+                    </button>
+                    <button class="btn btn-secondary" onclick="openTestDriveModal()">
+                        <i class="fas fa-steering-wheel"></i> Book Test Drive
+                    </button>
+                    <button class="btn btn-outline" onclick="window.history.back()">Go Back</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-tabs">
+            <div class="tab-headers">
+                <button class="tab-btn active" onclick="openTab('features', this)">Features</button>
+                <button class="tab-btn" onclick="openTab('specs', this)">Tech Specs</button>
+                <button class="tab-btn" onclick="openTab('emi', this)">EMI Calculator</button>
+                <button class="tab-btn" onclick="openTab('desc', this)">Description</button>
+            </div>
+
+            <div id="features" class="tab-content active">
+                <div class="features-grid">
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> 10.25" Touchscreen</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> 360° Camera</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> Ventilated Seats</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> Adaptive Cruise Control</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> Panoramic Sunroof</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> 6 Airbags</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> Wireless Charging</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> Ambient Lighting</div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i> Keyless Entry</div>
+                </div>
+            </div>
+
+            <div id="specs" class="tab-content">
+                <table class="specs-table">
+                    <tr><td>Transmission Type</td><td id="t-trans">Automatic</td></tr>
+                    <tr><td>Fuel Tank / Battery</td><td>Varies by model</td></tr>
+                    <tr><td>Boot Space</td><td>400+ Litres</td></tr>
+                    <tr><td>Ground Clearance</td><td>190+ mm</td></tr>
+                    <tr><td>Emission Standard</td><td>BS VI Phase 2 / EV</td></tr>
+                </table>
+            </div>
+
+            <div id="emi" class="tab-content">
+                <div class="emi-container">
+                    <div class="slider-group">
+                        <label>Down Payment: <span id="dp-display">₹1,00,000</span></label>
+                        <input type="range" id="dp-slider" min="0" max="1000000" step="10000" value="100000">
+                    </div>
+                    <div class="slider-group">
+                        <label>Tenure: <span id="tenure-display">5 Years</span></label>
+                        <input type="range" id="tenure-slider" min="1" max="7" step="1" value="5">
+                    </div>
+                    <div class="emi-result-box">
+                        <h3>Estimated Monthly Payment</h3>
+                        <div class="amount" id="emi-amount">₹0 / month</div>
+                        <p style="font-size:1.2rem; color:#888; margin-top:0.5rem;">*Interest rate calculated at 9.5% p.a.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="desc" class="tab-content">
+                <p class="desc-text">The <strong id="desc-car-name">Car</strong> represents the perfect blend of style, performance, and comfort. Designed for the modern road, it features cutting-edge aerodynamics and a robust engine that delivers power when you need it.</p>
+                <p class="desc-text">Interiors are crafted with premium materials, ensuring a luxurious experience for all passengers. Whether it's a daily commute or a long weekend drive, this vehicle promises reliability and excitement in equal measure.</p>
+                <p class="desc-text">Book your test drive today to experience the superior handling and tech-loaded cabin firsthand.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="test-drive-modal">
+        <div class="modal-box">
+            <div class="close-modal" onclick="closeTestDriveModal()">&times;</div>
+            <h2>Schedule Test Drive</h2>
+            <form onsubmit="submitTestDrive(event)">
+                <div class="input-group">
+                    <input type="text" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <input type="tel" placeholder="Phone Number" required>
+                </div>
+                <div class="input-group">
+                    <select required>
+                        <option value="">Select Preferred Date</option>
+                        <option value="today">Today</option>
+                        <option value="tomorrow">Tomorrow</option>
+                        <option value="weekend">This Weekend</option>
+                    </select>
+                </div>
+                <button type="submit" class="modal-btn">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* --- 1. MENU TOGGLE --- */
+        let navbar = document.querySelector('.navbar');
+        document.querySelector('#menu-btn').onclick = () => {
+            navbar.classList.toggle('active');
+        }
+
+        /* --- 2. DATA LOADING & STATE --- */
+        let currentCar = null;
+        let carPriceVal = 0;
+
+        // Fetch Data from local cars.json
+        async function initPage() {
+            const params = new URLSearchParams(window.location.search);
+            const carIdString = params.get('id');
+
+            // Handle missing ID
+            if(!carIdString) {
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('content-area').innerHTML = '<h2 style="text-align:center; padding:5rem;">No vehicle selected. Please go back to Inventory.</h2>';
+                document.getElementById('content-area').style.display = 'block';
+                return;
+            }
+
+            // Fix string vs number issue!
+            const carId = parseInt(carIdString);
+
+            try {
+                // Fetch from JSON instead of Firebase
+                const response = await fetch('cars.json');
+                const carsData = await response.json();
+
+                // Find the vehicle
+                const carData = carsData.find(car => car.id === carId);
+
+                if (carData) {
+                    renderCar(carData);
+                } else {
+                    document.getElementById('loader').innerHTML = "<div>Vehicle not found in database.</div>";
+                }
+            } catch(e) {
+                console.error("Fetch Error:", e);
+                document.getElementById('loader').innerHTML = "<div>Error loading details. Make sure your local server is running.</div>";
+            }
+        }
+
+        function renderCar(car) {
+            currentCar = car;
+            carPriceVal = Number(car.price) || 0;
+
+            // Populate Text
+            document.getElementById('bread-name').innerText = car.name || 'Unknown Vehicle';
+            document.getElementById('car-title').innerText = car.name || 'Unknown Vehicle';
+            document.getElementById('desc-car-name').innerText = car.name || 'Vehicle';
+            
+            if (carPriceVal > 0) {
+                document.getElementById('car-price').innerText = `₹${carPriceVal.toLocaleString('en-IN')}`;
+            } else {
+                document.getElementById('car-price').innerText = 'Price on Request';
+            }
+            
+            // Populate Images
+            const imgUrl = car.image || 'https://placehold.co/600x400?text=AutoPrime';
+            document.getElementById('main-img').src = imgUrl;
+            document.getElementById('thumb-1').src = imgUrl;
+
+            // Badges mapping to cars.json
+            document.getElementById('b-type').innerText = car.type || '--';
+            document.getElementById('b-trans').innerText = car.transmission || '--';
+            document.getElementById('b-speed').innerText = car.speed || '--';
+            
+            // Tech Spec Update
+            document.getElementById('t-trans').innerText = car.transmission || 'Automatic';
+
+            // Smart Specs mapping to cars.json
+            document.getElementById('s-speed').innerText = car.speed || "--";
+            document.getElementById('s-engine').innerText = car.engine || "--";
+            
+            let seats = "5 Seater";
+            if(car.type && car.type.includes('SUV') && carPriceVal > 2000000) {
+                seats = "7 Seater";
+            }
+            document.getElementById('s-seats').innerText = seats;
+
+            // Init EMI
+            updateEMI();
+
+            // Show Content
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('content-area').style.display = 'block';
+            updateCartCount();
+        }
+
+        /* --- 3. INTERACTIVE FUNCTIONS --- */
+        
+        // Image Switcher
+        window.switchImage = function(el) {
+            document.getElementById('main-img').src = el.src;
+            document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Color Selector
+        window.selectColor = function(el, color) {
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Tab Switcher
+        window.openTab = function(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Toast Notification
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        // Add to Cart
+        window.addToCart = function() {
+            if(!currentCar) return;
+            let cart = JSON.parse(localStorage.getItem('myBookingList')) || [];
+            
+            if(cart.find(c => c.id == currentCar.id)) {
+                showToast("Already in booking list!");
+                return;
+            }
+
+            cart.push(currentCar);
+            localStorage.setItem('myBookingList', JSON.stringify(cart));
+            
+            updateCartCount();
+            
+            const btn = document.getElementById('add-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            btn.style.background = '#2ecc71';
+            btn.style.borderColor = '#2ecc71';
+            
+            showToast("Added to Booking List");
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = ''; // reset
+                btn.style.borderColor = '';
+            }, 2000);
+        }
+
+        function updateCartCount() {
+            let cart = JSON.parse(localStorage.getItem('myBookingList')) || [];
+            let badge = document.getElementById('cart-count');
+            badge.innerText = cart.length;
+            badge.style.display = cart.length > 0 ? 'inline-block' : 'none';
+        }
+
+        /* --- 4. MODAL FUNCTIONS --- */
+        window.openTestDriveModal = function() {
+            document.getElementById('test-drive-modal').style.display = 'flex';
+        }
+        window.closeTestDriveModal = function() {
+            document.getElementById('test-drive-modal').style.display = 'none';
+        }
+        window.submitTestDrive = function(e) {
+            e.preventDefault();
+            closeTestDriveModal();
+            showToast("Test Drive Request Sent!");
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            let modal = document.getElementById('test-drive-modal');
+            if (event.target == modal) {
+                closeTestDriveModal();
+            }
+        }
+
+        /* --- 5. EMI CALCULATOR --- */
+        const dpSlider = document.getElementById('dp-slider');
+        const tenureSlider = document.getElementById('tenure-slider');
+
+        function updateEMI() {
+            if(!carPriceVal) return;
+
+            let dp = Number(dpSlider.value);
+            // Limit max DP to car price
+            if(dp > carPriceVal) dp = carPriceVal * 0.8;
+
+            let tenure = Number(tenureSlider.value);
+            let principal = carPriceVal - dp;
+            let rate = 9.5 / 12 / 100; // 9.5% annual
+            let months = tenure * 12;
+
+            // EMI Formula
+            let emi = (principal * rate * Math.pow(1+rate, months)) / (Math.pow(1+rate, months) - 1);
+            
+            document.getElementById('dp-display').innerText = `₹${dp.toLocaleString('en-IN')}`;
+            document.getElementById('tenure-display').innerText = `${tenure} Years`;
+            document.getElementById('emi-amount').innerText = `₹${Math.round(emi).toLocaleString('en-IN')} / month`;
+        }
+
+        dpSlider.addEventListener('input', updateEMI);
+        tenureSlider.addEventListener('input', updateEMI);
+
+        // Start
+        initPage();
+
+    </script>
+</body>
+</html>
