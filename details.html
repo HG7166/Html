@@ -96,6 +96,9 @@
             border: 1px solid var(--border);
             background: #eee;
             position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .main-image-box img {
             width: 100%; height: 100%; object-fit: cover;
@@ -121,7 +124,6 @@
         }
         .ex-showroom { font-size: 1.2rem; color: var(--text-light); display: block; margin-bottom: 2rem; }
 
-        /* NEW: Color Selector */
         .color-selector { margin-bottom: 2.5rem; }
         .color-selector span { font-size: 1.4rem; color: var(--text-main); font-weight: 600; display: block; margin-bottom: 0.5rem; }
         .colors-row { display: flex; gap: 1rem; }
@@ -179,14 +181,12 @@
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
 
-        /* Feature List Style */
         .features-grid {
             display: grid; grid-template-columns: repeat(auto-fit, minmax(25rem, 1fr)); gap: 2rem;
         }
         .feature-item { font-size: 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 1rem; }
         .feature-item i { color: var(--success); }
 
-        /* NEW: Technical Specs Table */
         .specs-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
         .specs-table tr:nth-child(even) { background-color: var(--light-bg); }
         .specs-table td { padding: 1.5rem; font-size: 1.5rem; color: var(--text-main); border: 1px solid var(--border); }
@@ -205,7 +205,6 @@
 
         .desc-text { font-size: 1.6rem; color: var(--text-light); line-height: 1.8; margin-bottom: 1.5rem; }
 
-        /* Loading */
         .loading-overlay {
             position: fixed; top:0; left:0; width:100%; height:100%;
             background: #fff; z-index: 2000;
@@ -213,7 +212,6 @@
             font-size: 2rem; color: var(--primary);
         }
 
-        /* NEW: Test Drive Modal */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.7); z-index: 3000;
@@ -234,7 +232,6 @@
         }
         .modal-btn { width: 100%; padding: 1.5rem; font-size: 1.6rem; background: var(--primary); color: #fff; border-radius: .5rem; cursor: pointer; font-weight: 600; }
 
-        /* NEW: Toast Notification */
         .toast {
             position: fixed; top: 8rem; right: 2rem; background: var(--dark); color: #fff;
             padding: 1.5rem 2.5rem; border-radius: .5rem; font-size: 1.6rem;
@@ -243,7 +240,6 @@
         }
         .toast.show { transform: translateX(0); }
 
-        /* --- MEDIA QUERIES --- */
         @media (max-width: 991px) {
             html { font-size: 55%; }
             .header { padding: 2rem; }
@@ -302,10 +298,10 @@
         <div class="details-hero">
             <div class="image-gallery">
                 <div class="main-image-box">
-                    <img id="main-img" src="" alt="Car Image" onerror="this.src='https://placehold.co/600x400?text=AutoPrime'">
+                    <img id="main-img" src="" alt="Car Image" onerror="this.src='https://placehold.co/600x400?text=Image+Not+Found'">
                 </div>
                 <div class="thumb-row">
-                    <img src="" id="thumb-1" class="thumb active" onclick="switchImage(this)">
+                    <img src="" id="thumb-1" class="thumb active" onclick="switchImage(this)" onerror="this.src='https://placehold.co/600x400?text=Image'">
                     <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80" class="thumb" onclick="switchImage(this)">
                     <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&q=80" class="thumb" onclick="switchImage(this)">
                 </div>
@@ -461,12 +457,11 @@
         let currentCar = null;
         let carPriceVal = 0;
 
-        // Fetch Data from local cars.json
         async function initPage() {
             const params = new URLSearchParams(window.location.search);
             const carIdString = params.get('id');
 
-            // Handle missing ID
+            // Handle missing ID (if someone just opens details.html directly without clicking a car)
             if(!carIdString) {
                 document.getElementById('loader').style.display = 'none';
                 document.getElementById('content-area').innerHTML = '<h2 style="text-align:center; padding:5rem;">No vehicle selected. Please go back to Inventory.</h2>';
@@ -474,15 +469,19 @@
                 return;
             }
 
-            // Fix string vs number issue!
             const carId = parseInt(carIdString);
 
             try {
-                // Fetch from JSON instead of Firebase
-                const response = await fetch('cars.json');
+                // IMPORTANT FIX: Ensure it looks in the js folder for cars.json
+                const response = await fetch('js/cars.json'); 
+                
+                if (!response.ok) {
+                    throw new Error("Network response was not ok");
+                }
+                
                 const carsData = await response.json();
 
-                // Find the vehicle
+                // Find the specific vehicle
                 const carData = carsData.find(car => car.id === carId);
 
                 if (carData) {
@@ -492,7 +491,7 @@
                 }
             } catch(e) {
                 console.error("Fetch Error:", e);
-                document.getElementById('loader').innerHTML = "<div>Error loading details. Make sure your local server is running.</div>";
+                document.getElementById('loader').innerHTML = "<div>Error loading details. Make sure your local server is running (like VS Code Live Server).</div>";
             }
         }
 
@@ -516,7 +515,7 @@
             document.getElementById('main-img').src = imgUrl;
             document.getElementById('thumb-1').src = imgUrl;
 
-            // Badges mapping to cars.json
+            // Badges
             document.getElementById('b-type').innerText = car.type || '--';
             document.getElementById('b-trans').innerText = car.transmission || '--';
             document.getElementById('b-speed').innerText = car.speed || '--';
@@ -524,7 +523,7 @@
             // Tech Spec Update
             document.getElementById('t-trans').innerText = car.transmission || 'Automatic';
 
-            // Smart Specs mapping to cars.json
+            // Smart Specs
             document.getElementById('s-speed').innerText = car.speed || "--";
             document.getElementById('s-engine').innerText = car.engine || "--";
             
@@ -533,6 +532,12 @@
                 seats = "7 Seater";
             }
             document.getElementById('s-seats').innerText = seats;
+
+            // IMPORTANT FIX: Update EMI Slider Max Value dynamically based on car price
+            const dpSlider = document.getElementById('dp-slider');
+            dpSlider.max = carPriceVal;
+            // Set a default downpayment of 10% or at least 1 Lakh
+            dpSlider.value = Math.min(100000, carPriceVal * 0.1); 
 
             // Init EMI
             updateEMI();
@@ -545,20 +550,17 @@
 
         /* --- 3. INTERACTIVE FUNCTIONS --- */
         
-        // Image Switcher
         window.switchImage = function(el) {
             document.getElementById('main-img').src = el.src;
             document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
             el.classList.add('active');
         }
 
-        // Color Selector
         window.selectColor = function(el, color) {
             document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
             el.classList.add('active');
         }
 
-        // Tab Switcher
         window.openTab = function(tabName, btn) {
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -567,7 +569,6 @@
             btn.classList.add('active');
         }
 
-        // Toast Notification
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
@@ -575,7 +576,6 @@
             setTimeout(() => { toast.classList.remove('show'); }, 3000);
         }
 
-        // Add to Cart
         window.addToCart = function() {
             if(!currentCar) return;
             let cart = JSON.parse(localStorage.getItem('myBookingList')) || [];
@@ -596,11 +596,11 @@
             btn.style.background = '#2ecc71';
             btn.style.borderColor = '#2ecc71';
             
-            showToast("Added to Booking List");
+            showToast(`${currentCar.name} added to list!`);
 
             setTimeout(() => {
                 btn.innerHTML = originalText;
-                btn.style.background = ''; // reset
+                btn.style.background = ''; 
                 btn.style.borderColor = '';
             }, 2000);
         }
@@ -625,7 +625,6 @@
             showToast("Test Drive Request Sent!");
         }
 
-        // Close modal on outside click
         window.onclick = function(event) {
             let modal = document.getElementById('test-drive-modal');
             if (event.target == modal) {
@@ -641,11 +640,20 @@
             if(!carPriceVal) return;
 
             let dp = Number(dpSlider.value);
-            // Limit max DP to car price
-            if(dp > carPriceVal) dp = carPriceVal * 0.8;
+            // Limit max DP to car price just in case
+            if(dp > carPriceVal) dp = carPriceVal;
 
             let tenure = Number(tenureSlider.value);
             let principal = carPriceVal - dp;
+
+            // If they pay 100% upfront, EMI is 0
+            if (principal <= 0) {
+                document.getElementById('dp-display').innerText = `₹${dp.toLocaleString('en-IN')}`;
+                document.getElementById('tenure-display').innerText = `${tenure} Years`;
+                document.getElementById('emi-amount').innerText = `₹0 / month`;
+                return;
+            }
+
             let rate = 9.5 / 12 / 100; // 9.5% annual
             let months = tenure * 12;
 
@@ -660,7 +668,7 @@
         dpSlider.addEventListener('input', updateEMI);
         tenureSlider.addEventListener('input', updateEMI);
 
-        // Start
+        // Start the engine
         initPage();
 
     </script>
