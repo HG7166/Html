@@ -64,7 +64,10 @@ async function initInventory() {
                 // Use the direct link, or fallback if missing
                 image: data.image || 'https://placehold.co/600x400?text=No+Image',
                 transmission: data.transmission || "Manual",
-                mileage: data.mileage || "N/A"
+                mileage: data.mileage || "N/A",
+                // ADDED TOP SPEED AND ENGINE FOR INVENTORY CARDS
+                speed: data.speed || "N/A",
+                engine: data.engine || "N/A"
             });
         });
 
@@ -117,10 +120,11 @@ function renderGrid(vehicles) {
                     <h3>${car.name}</h3>
                     <div class="price">${formattedPrice}</div>
                     
-                    <div class="details-row">
-                        <span><i class="fas fa-gas-pump"></i> ${car.fuel}</span>
-                        <span><i class="fas fa-cog"></i> ${car.transmission}</span>
-                        <span><i class="fas fa-car-side"></i> ${car.type}</span>
+                    <div class="details-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; margin-bottom: 15px; font-size: 1.3rem; color: #666;">
+                        <span><i class="fas fa-car" style="color: var(--primary-orange);"></i> ${car.type}</span>
+                        <span><i class="fas fa-cog" style="color: var(--primary-orange);"></i> ${car.transmission}</span>
+                        <span><i class="fas fa-tachometer-alt" style="color: var(--primary-orange);"></i> ${car.speed}</span>
+                        <span><i class="fas fa-horse-head" style="color: var(--primary-orange);"></i> ${car.engine}</span>
                     </div>
 
                     <div style="display: flex; gap: 10px; margin-top: 15px;">

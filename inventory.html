@@ -371,7 +371,7 @@
             }
         }
 
-        // 4. RENDER CARS (UPDATED FIX FOR BUG)
+        // 4. RENDER CARS
         function renderCars(cars) {
             const grid = document.getElementById('inventory-grid');
             const countSpan = document.getElementById('vehicle-count');
@@ -384,7 +384,6 @@
                 return;
             }
 
-            // FIX: Using map to strictly bind values, avoiding loop-reference issues
             grid.innerHTML = cars.map(car => `
                 <div class="box" style="background: #fff; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,.1); display: flex; flex-direction: column; justify-content: space-between;">
                     <div class="image-box" style="margin-bottom: 1.5rem; overflow: hidden; border-radius: 10px;">
@@ -422,17 +421,14 @@
 
         // 5. COMPARE FEATURE LOGIC
         function addToCompare(carId) {
-            // Force carId to string to prevent type mismatch issues
             carId = String(carId);
             let compareList = JSON.parse(localStorage.getItem("compareList")) || [];
 
-            // Check if car is already added
             if (compareList.includes(carId)) {
                 alert("This car is already in your comparison list!");
                 return;
             }
 
-            // Check if limit (3) is reached
             if (compareList.length >= 3) {
                 if(confirm("You can only compare 3 vehicles. Go to Compare page to manage them?")) {
                     window.location.href = "compare.html";
@@ -440,24 +436,20 @@
                 return;
             }
 
-            // Add to list and save
             compareList.push(carId);
             localStorage.setItem("compareList", JSON.stringify(compareList));
             
-            // Visual feedback
             if (confirm("Vehicle added to compare! (" + compareList.length + "/3). Go to Compare Page now?")) {
                 window.location.href = "compare.html";
             }
         }
 
-        // 6. ADD TO CART (UPDATED TO ACCEPT BUTTON ELEMENT)
+        // 6. ADD TO CART
         async function addToFirebaseCart(car, btnElement) {
-            // Visual Feedback
             const originalText = btnElement.innerText;
             btnElement.innerText = "Adding...";
             btnElement.style.background = "#333";
 
-            // --- LOCAL STORAGE LOGIC ---
             try {
                 let myCart = JSON.parse(localStorage.getItem('myBookingList')) || [];
                 myCart.push(car);
@@ -467,7 +459,6 @@
                 console.error("Local Storage Error:", err);
             }
 
-            // --- FIREBASE LOGIC ---
             try {
                 const userRef = doc(db, "users", USER_DOC_ID);
                 await updateDoc(userRef, {
@@ -481,7 +472,7 @@
                 btnElement.innerText = "Added ✓";
                 setTimeout(() => {
                     btnElement.innerText = originalText;
-                    btnElement.style.background = ""; // Reset color
+                    btnElement.style.background = ""; 
                 }, 2000);
             }
         }
@@ -553,5 +544,8 @@
         fetchCars();
 
     </script>
+
+    <script type="module" src="upload-data.js"></script>
+    
 </body>
 </html>

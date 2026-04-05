@@ -44,11 +44,10 @@ async function loadCarDetails(id) {
             return; // Stop here if found
         }
 
-        // 3. FALLBACK 2: Fetch directly from cars.json (Fixes the ID 5 & 6 issue)
+        // 3. FALLBACK 2: Fetch directly from cars.json 
         console.warn("Vehicle not in localStorage. Fetching directly from cars.json...");
         
-        // IMPORTANT: Make sure this path points to where your cars.json file is!
-        // If cars.json is in the root folder and this js file is in /js, you might need '../cars.json'
+        // Assuming details.html is in the main folder, it should look for cars.json in the main folder too
         const response = await fetch('./cars.json'); 
         
         if (response.ok) {
@@ -82,6 +81,16 @@ function renderPage(car) {
         
     const image = car.image || 'https://placehold.co/800x600?text=AutoPrime';
     
+    // Safe fallbacks for data (checks both Firebase naming and JSON naming)
+    const displayFuel = car.fuelType || car.fuel || '--';
+    const displaySpeed = car.speed || '--';
+    const displayEngine = car.engine || '--';
+    const displayTrans = car.transmission || '--';
+    const displayMileage = car.mileage || '--';
+    const displayType = car.type || '--';
+    const displaySeating = car.seatingCapacity || '--';
+    const displaySafety = car.safetyRating || '--';
+
     // 2. Build HTML Structure
     injector.innerHTML = `
         <section class="product-container fade-in-up">
@@ -100,20 +109,20 @@ function renderPage(car) {
 
                 <div class="key-specs">
                     <div class="spec-box">
-                        <i class="fas fa-gas-pump"></i>
-                        <div><h4>Fuel</h4><p>${car.fuel || 'Petrol'}</p></div>
+                        <i class="fas fa-tachometer-alt" style="color: var(--primary-orange);"></i>
+                        <div><h4>Top Speed</h4><p>${displaySpeed}</p></div>
                     </div>
                     <div class="spec-box">
-                        <i class="fas fa-cog"></i>
-                        <div><h4>Trans.</h4><p>${car.transmission || 'Auto'}</p></div>
+                        <i class="fas fa-horse-head" style="color: var(--primary-orange);"></i>
+                        <div><h4>Engine</h4><p>${displayEngine}</p></div>
                     </div>
                     <div class="spec-box">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <div><h4>Mileage</h4><p>${car.mileage || '12'} kmpl</p></div>
+                        <i class="fas fa-chair" style="color: var(--primary-orange);"></i>
+                        <div><h4>Seating</h4><p>${displaySeating}</p></div>
                     </div>
                     <div class="spec-box">
-                        <i class="fas fa-car"></i>
-                        <div><h4>Type</h4><p>${car.type || 'Sedan'}</p></div>
+                        <i class="fas fa-shield-alt" style="color: var(--primary-orange);"></i>
+                        <div><h4>Safety</h4><p>${displaySafety}</p></div>
                     </div>
                 </div>
 
@@ -147,12 +156,14 @@ function renderPage(car) {
             <div id="tab-specs" class="tab-content">
                 <h3>Technical Specifications</h3>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
-                    <div class="spec-item"><strong>Engine:</strong> ${car.engine || '2.0L Turbo'}</div>
-                    <div class="spec-item"><strong>Power:</strong> ${car.power || '180 BHP'}</div>
-                    <div class="spec-item"><strong>Torque:</strong> ${car.torque || '300 Nm'}</div>
-                    <div class="spec-item"><strong>Seating:</strong> ${car.seats || '5 Persons'}</div>
-                    <div class="spec-item"><strong>Drive:</strong> ${car.drivetrain || 'FWD'}</div>
-                    <div class="spec-item"><strong>Year:</strong> ${car.year || '2025'}</div>
+                    <div class="spec-item"><strong>Engine:</strong> ${displayEngine}</div>
+                    <div class="spec-item"><strong>Top Speed:</strong> ${displaySpeed}</div>
+                    <div class="spec-item"><strong>Transmission:</strong> ${displayTrans}</div>
+                    <div class="spec-item"><strong>Fuel:</strong> ${displayFuel}</div>
+                    <div class="spec-item"><strong>Mileage:</strong> ${displayMileage}</div>
+                    <div class="spec-item"><strong>Seating:</strong> ${displaySeating}</div>
+                    <div class="spec-item"><strong>Type:</strong> ${displayType}</div>
+                    <div class="spec-item"><strong>Safety Rating:</strong> ${displaySafety}</div>
                 </div>
             </div>
 

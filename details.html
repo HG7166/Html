@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vehicle Details | AutoPrime 2026</title>
+    <title>Vehicle Details | AutoPrime</title>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -302,8 +302,6 @@
                 </div>
                 <div class="thumb-row">
                     <img src="" id="thumb-1" class="thumb active" onclick="switchImage(this)" onerror="this.src='https://placehold.co/600x400?text=Image'">
-                    <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80" class="thumb" onclick="switchImage(this)">
-                    <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&q=80" class="thumb" onclick="switchImage(this)">
                 </div>
             </div>
 
@@ -461,7 +459,7 @@
             const params = new URLSearchParams(window.location.search);
             const carIdString = params.get('id');
 
-            // Handle missing ID (if someone just opens details.html directly without clicking a car)
+            // Handle missing ID
             if(!carIdString) {
                 document.getElementById('loader').style.display = 'none';
                 document.getElementById('content-area').innerHTML = '<h2 style="text-align:center; padding:5rem;">No vehicle selected. Please go back to Inventory.</h2>';
@@ -469,29 +467,27 @@
                 return;
             }
 
-            const carId = parseInt(carIdString);
-
             try {
-                // IMPORTANT FIX: Ensure it looks in the js folder for cars.json
-                const response = await fetch('js/cars.json'); 
+                // Look in the main folder for cars.json
+                const response = await fetch('./cars.json'); 
                 
                 if (!response.ok) {
-                    throw new Error("Network response was not ok");
+                    throw new Error("Could not find cars.json");
                 }
                 
                 const carsData = await response.json();
 
-                // Find the specific vehicle
-                const carData = carsData.find(car => car.id === carId);
+                // Bulletproof ID matching
+                const carData = carsData.find(car => String(car.id) === String(carIdString));
 
                 if (carData) {
                     renderCar(carData);
                 } else {
-                    document.getElementById('loader').innerHTML = "<div>Vehicle not found in database.</div>";
+                    document.getElementById('loader').innerHTML = "<div style='padding: 5rem; text-align: center; color: var(--text-main); font-size: 2rem;'>Vehicle not found in database.</div>";
                 }
             } catch(e) {
                 console.error("Fetch Error:", e);
-                document.getElementById('loader').innerHTML = "<div>Error loading details. Make sure your local server is running (like VS Code Live Server).</div>";
+                document.getElementById('loader').innerHTML = "<div style='padding: 5rem; text-align: center; color: var(--text-main); font-size: 2rem;'>Error loading details. Ensure your local server is running.</div>";
             }
         }
 
@@ -533,7 +529,7 @@
             }
             document.getElementById('s-seats').innerText = seats;
 
-            // IMPORTANT FIX: Update EMI Slider Max Value dynamically based on car price
+            // Update EMI Slider Max Value dynamically based on car price
             const dpSlider = document.getElementById('dp-slider');
             dpSlider.max = carPriceVal;
             // Set a default downpayment of 10% or at least 1 Lakh

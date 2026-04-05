@@ -21,8 +21,9 @@ function initApp() {
     setupMobileMenu();
     setupStickyHeader();
     setupSmoothScrolling();
+    setupDarkMode(); // Added Dark Mode Initialization
     
-    // Data Loading (Fetches from cars.json now)
+    // Data Loading
     loadFeaturedVehicles();
     
     // Badge & Counter Initialization
@@ -96,8 +97,44 @@ function setupSmoothScrolling() {
     });
 }
 
+// Added Dark Mode Setup Function
+function setupDarkMode() {
+    // Make sure your moon icon HTML has id="theme-toggle"
+    const themeToggleBtn = document.getElementById('theme-toggle'); 
+    const body = document.body;
+    
+    // Check local storage for existing preference
+    const currentTheme = localStorage.getItem('theme');
+
+    // Apply dark mode on load if it was previously selected
+    if (currentTheme === 'dark') {
+        body.classList.add('dark-theme');
+        if (themeToggleBtn) themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+
+    // Handle toggle clicks
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-theme');
+            let theme = 'light';
+            
+            if (body.classList.contains('dark-theme')) {
+                theme = 'dark';
+                themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>'; // Change to sun
+                showToast("Dark mode enabled", "success");
+            } else {
+                themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>'; // Change to moon
+                showToast("Light mode enabled", "success");
+            }
+            
+            // Save preference to localStorage
+            localStorage.setItem('theme', theme);
+        });
+    }
+}
+
 /**
- * 3. DATA FETCHING (FROM JSON)
+ * 3. DATA FETCHING (BACK TO LOCAL JSON)
  */
 async function loadFeaturedVehicles() {
     const grid = document.getElementById('featured-grid');
@@ -106,10 +143,11 @@ async function loadFeaturedVehicles() {
     grid.innerHTML = '<div class="spinner"></div>';
 
     try {
-        const response = await fetch('js/cars.json');
+        console.log("Fetching featured vehicles from local JSON...");
         
+        const response = await fetch('./cars.json');
         if (!response.ok) throw new Error("Failed to load car data");
-        
+
         const allCars = await response.json();
         const featuredCars = allCars.slice(0, 6);
 
@@ -119,23 +157,25 @@ async function loadFeaturedVehicles() {
         }
 
         let html = '';
+        const compareList = JSON.parse(localStorage.getItem('compareList')) || [];
 
         featuredCars.forEach((car) => {
             const carId = car.id; 
             const price = car.price ? "₹" + Number(car.price).toLocaleString('en-IN') : "Call for Price";
             const image = car.image || 'images/default-car.png'; 
+            
+            // Check if this car is already in the compare list
+            const isCompared = compareList.includes(String(carId));
+            const comparedClass = isCompared ? 'selected-for-compare' : '';
+            const compareBtnText = isCompared ? '<i class="fas fa-check"></i> Added' : 'Compare';
 
+            // UPDATED HTML TEMPLATE: Matches new Premium CSS structure
             html += `
-                <div class="box">
+                <div class="box ${comparedClass}" data-car-id="${carId}">
                     <div class="image">
                         <img src="${image}" alt="${car.name}" loading="lazy">
-                        <div class="overlay">
-                            <a href="details.html?id=${carId}" class="btn-icon" title="View Details"><i class="fas fa-eye"></i></a>
-                            <a href="#" class="btn-icon" title="Add to Wishlist"><i class="fas fa-heart"></i></a>
-                            
-                            <button onclick="addToCompare(${carId})" class="btn-icon" title="Compare Vehicle">
-                                <i class="fa-solid fa-code-compare"></i>
-                            </button>
+                        <div class="heart-icon" onclick="toggleWishlist(this, '${carId}')">
+                            <i class="far fa-heart"></i>
                         </div>
                     </div>
                     
@@ -143,16 +183,22 @@ async function loadFeaturedVehicles() {
                         <h3>${car.name}</h3>
                         <div class="price">${price}</div>
                         
-                        <div class="specs">
-                            <span><i class="fas fa-gas-pump"></i> ${car.type || 'Standard'}</span>
+                        <div class="specs details-row">
+                            <span><i class="fas fa-car"></i> ${car.type || 'Standard'}</span>
                             <span><i class="fas fa-cog"></i> ${car.transmission || 'Manual'}</span>
+                            <span><i class="fas fa-tachometer-alt"></i> ${car.speed || 'N/A'}</span>
                         </div>
 
                         <div class="stars">
                             <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
                         </div>
 
-                        <a href="details.html?id=${carId}" class="btn">Check Offer</a>
+                        <div class="button-group">
+                            <a href="details.html?id=${carId}" class="btn">View Details</a>
+                            <button onclick="addToCompare('${carId}')" class="btn btn-compare">
+                                ${compareBtnText}
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -163,7 +209,7 @@ async function loadFeaturedVehicles() {
 
     } catch (error) {
         console.error("Data Error:", error);
-        grid.innerHTML = '<p class="error">Could not load vehicles.</p>';
+        grid.innerHTML = '<p class="error">Could not load vehicles. Check console.</p>';
     }
 }
 
@@ -236,59 +282,125 @@ function updateBadge(elementId, storageKey) {
     }
 }
 
-// B. Compare Feature Logic (UPDATED)
+// Custom Toast Notification System
+window.showToast = function(message, type = 'success') {
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const icon = type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>';
+    toast.innerHTML = `${icon} <span>${message}</span>`;
+    
+    container.appendChild(toast);
+
+    // Trigger animation
+    setTimeout(() => toast.classList.add('show'), 10);
+
+    // Remove after 3 seconds
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// B. Compare Feature Logic (Updated with Toasts & UI states)
 window.addToCompare = function(carId) {
     let compareList = JSON.parse(localStorage.getItem('compareList')) || [];
 
     if (compareList.some(id => String(id) === String(carId))) {
-        alert("This car is already in your comparison list.");
+        showToast("This car is already in your comparison list.", "error");
         return;
     }
 
     if (compareList.length >= 3) {
-        if(confirm("Limit Reached (3 Cars). Go to Compare Page to manage?")) {
-            window.location.href = "compare.html";
-        }
+        showToast("Limit Reached (3 Cars). Go to Compare Page to manage.", "error");
         return;
     }
 
-    compareList.push(carId);
+    compareList.push(String(carId));
     localStorage.setItem('compareList', JSON.stringify(compareList));
     
     updateCompareBadge();
-    alert("Vehicle added to comparison!");
+    updateCardUI(carId, true); // Instantly update the card visuals
+    showToast("Vehicle added to comparison!", "success");
 };
 
-// C. Update Compare UI (UPDATED to show Floating Bar)
+// Toggle Wishlist Heart Icon
+window.toggleWishlist = function(element, carId) {
+    element.classList.toggle('active');
+    const icon = element.querySelector('i');
+    
+    if (element.classList.contains('active')) {
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        showToast("Added to wishlist!", "success");
+        // Add actual wishlist localstorage logic here if needed
+    } else {
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        showToast("Removed from wishlist.", "success");
+    }
+}
+
+// Helper: Instantly apply the selected state to the car card
+function updateCardUI(carId, isAdded) {
+    const boxes = document.querySelectorAll(`.box[data-car-id="${carId}"]`);
+    boxes.forEach(box => {
+        const btn = box.querySelector('.btn-compare');
+        if (isAdded) {
+            box.classList.add('selected-for-compare');
+            if(btn) btn.innerHTML = '<i class="fas fa-check"></i> Added';
+        } else {
+            box.classList.remove('selected-for-compare');
+            if(btn) btn.innerHTML = 'Compare';
+        }
+    });
+}
+
+// C. Update Compare UI
 function updateCompareBadge() {
     const list = JSON.parse(localStorage.getItem('compareList')) || [];
     
-    // 1. Update the static badge icon (if it exists)
+    // 1. Update the static badge icon
     const badge = document.getElementById('compare-badge');
     if(badge) {
         badge.innerText = list.length;
         badge.style.display = list.length > 0 ? 'flex' : 'none';
     }
 
-    // 2. Update the Floating Compare Bar (if it exists in your HTML)
+    // 2. Update the Floating Compare Bar
     const compareBar = document.getElementById('compare-bar');
     const compareCountSpan = document.getElementById('compare-count');
     
     if (compareBar && compareCountSpan) {
         compareCountSpan.innerText = list.length;
-        
         if (list.length > 0) {
-            compareBar.classList.add('active'); // This slides the bar UP
+            compareBar.classList.add('active'); // Slides UP
         } else {
-            compareBar.classList.remove('active'); // This slides the bar DOWN
+            compareBar.classList.remove('active'); // Slides DOWN
         }
     }
-}
+} 
 
 // D. Helper to clear comparison from UI
 window.clearCompare = function() {
     localStorage.removeItem('compareList');
     updateCompareBadge();
+    
+    // Reset all cards back to default state
+    document.querySelectorAll('.box.selected-for-compare').forEach(box => {
+        box.classList.remove('selected-for-compare');
+        const btn = box.querySelector('.btn-compare');
+        if(btn) btn.innerHTML = 'Compare';
+    });
+    
+    showToast("Comparison list cleared.", "success");
 }
 
 // Make functions globally available
